@@ -38,6 +38,11 @@ button:disabled{opacity:.4}
 .bar{height:8px;background:#243153;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
 details{color:var(--mut);font-size:14px}summary{cursor:pointer}details ul{margin:8px 0 0;padding-left:18px}
 .link{background:none;color:var(--mut);font-size:13px;padding:8px;text-decoration:underline}
+.vrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #243153}
+.vrow:first-child{border-top:0}
+.vrow .nm{flex:1;padding:8px 0;background:none;text-align:left;border-radius:0}
+.vrow .nm.sel{color:var(--ok);font-weight:700}
+.vrow .pl{width:52px;padding:10px 0;border-radius:14px}
 .warn{background:#3b2a05;color:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px}
 /* run view */
 #run{justify-content:space-between}
@@ -83,6 +88,12 @@ details{color:var(--mut);font-size:14px}summary{cursor:pointer}details ul{margin
   <div class="card">
     <h2>Levels</h2>
     <div id="levels"></div>
+  </div>
+
+  <div class="card">
+    <h2>Spanish voice</h2>
+    <div id="voices"></div>
+    <div class="msg" style="margin-top:8px;font-size:13px">Tap ▶ to hear a sample, tap a name to choose it. More voices: Settings → Accessibility → Spoken Content → Voices → Spanish → Mexico (download Enhanced).</div>
   </div>
 
   <div class="row">
@@ -183,7 +194,7 @@ const LEVELS = [{
 }];
 
 /* ---------- storage ---------- */
-const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [] });
+const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [], voice: null });
 function load() { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return blank(); } }
 let P = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
@@ -228,9 +239,10 @@ const scoreOf = (exp, alts) => Math.max(0, ...alts.map(a => scoreOne(exp, a)));
 
 /* ---------- speech out ---------- */
 let voices = [];
-function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} }
+function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} try { renderVoices(); } catch (e) {} }
 if (hasTTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
 function pickVoice(lang) {
+  if (lang === 'es-MX' && P.voice) { const f = voices.find(v => v.voiceURI === P.voice); if (f) return f; }
   const vl = v => (v.lang || '').replace('_', '-').toLowerCase();
   const prefs = lang === 'es-MX' ? ['es-mx', 'es-us', 'es-419'] : ['en-us'];
   const root = lang.slice(0, 2);
@@ -241,12 +253,12 @@ function pickVoice(lang) {
   pool.sort((a, b) => (/premium|enhanced/i.test(b.name) ? 1 : 0) - (/premium|enhanced/i.test(a.name) ? 1 : 0));
   return pool[0] || null;
 }
-function speak(text, lang, rate = 1) {
+function speak(text, lang, rate = 1, forceVoice) {
   return new Promise(res => {
     if (!hasTTS) return res();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang; u.rate = rate;
-    const v = pickVoice(lang); if (v) u.voice = v;
+    const v = forceVoice || pickVoice(lang); if (v) u.voice = v;
     let done = false;
     const fin = () => { if (done) return; done = true; clearTimeout(t); res(); };
     u.onend = fin; u.onerror = fin;
@@ -578,6 +590,24 @@ function renderHome() {
     row.append(left, pill); box.append(row);
   });
 }
+const SAMPLE = 'Hola, ¿cómo estás? Vamos a practicar español juntos.';
+function renderVoices() {
+  const box = $('#voices'); if (!box) return; box.textContent = '';
+  const vl = v => (v.lang || '').replace('_', '-');
+  const list = voices.filter(v => vl(v).toLowerCase().startsWith('es'))
+    .sort((a, b) => (vl(b) === 'es-MX') - (vl(a) === 'es-MX') || a.name.localeCompare(b.name));
+  if (!list.length) { box.textContent = 'No Spanish voices found yet — open Settings → Accessibility → Spoken Content → Voices.'; box.className = 'msg'; return; }
+  const cur = pickVoice('es-MX');
+  list.forEach(v => {
+    const r = document.createElement('div'); r.className = 'vrow';
+    const n = document.createElement('button'); n.className = 'nm' + (cur && cur.voiceURI === v.voiceURI ? ' sel' : '');
+    n.textContent = (cur && cur.voiceURI === v.voiceURI ? '✓ ' : '') + v.name + ' · ' + vl(v);
+    n.onclick = () => { P.voice = v.voiceURI; save(); renderVoices(); speak(SAMPLE, 'es-MX', RATE_NORMAL, v); };
+    const b = document.createElement('button'); b.className = 'pl'; b.textContent = '▶';
+    b.onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} speak(SAMPLE, 'es-MX', RATE_NORMAL, v); };
+    r.append(n, b); box.append(r);
+  });
+}
 function goHome() { view('home'); renderHome(); }
 
 /* ---------- wiring ---------- */
@@ -602,7 +632,7 @@ try {
   x.fillStyle = '#fff'; x.font = 'bold 96px -apple-system,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('¡R!', 90, 96);
   const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.append(l);
 } catch (e) {}
-renderHome();
+renderHome(); renderVoices();
 })();
 </script>
 </body>
