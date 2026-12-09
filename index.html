@@ -253,7 +253,39 @@ function pickVoice(lang) {
   pool.sort((a, b) => (/premium|enhanced/i.test(b.name) ? 1 : 0) - (/premium|enhanced/i.test(a.name) ? 1 : 0));
   return pool[0] || null;
 }
-function speak(text, lang, rate = 1, forceVoice) {
+/* ---------- recorded clips (ElevenLabs "Ximena"); browser TTS is the fallback ---------- */
+const FB_CLIPS = { '¡Muy bien!': 'fb-muybien', '¡Perfecto!': 'fb-perfecto', '¡Excelente!': 'fb-excelente', 'Así es.': 'fb-asies',
+  'Otra vez, despacio.': 'fb-otravez', 'Sigamos.': 'fb-sigamos', 'Vamos a practicar.': 'fb-vamos' };
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const clipEl = new Audio(); clipEl.preload = 'auto';
+let clipDone = null;
+function clipFor(text, rate) {
+  if (FB_CLIPS[text]) return 'audio/' + FB_CLIPS[text] + '.mp3';
+  const p = LEVELS[0].phrases.find(x => x.es === text);
+  return p ? 'audio/' + p.id + (rate < 1 ? '-slow' : '') + '.mp3' : null;
+}
+function primeClips() { try { clipEl.src = SILENT_WAV; const p = clipEl.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } // unlock inside the tap (iOS)
+function stopClip() { try { clipEl.pause(); } catch (e) {} if (clipDone) clipDone(true); }
+function playClip(src) {
+  return new Promise(res => {
+    let fin = false;
+    const end = ok => { if (fin) return; fin = true; clearTimeout(t); clipEl.onended = clipEl.onerror = null; clipDone = null; res(ok); };
+    clipDone = end;
+    clipEl.onended = () => end(true);
+    clipEl.onerror = () => end(false);
+    const t = setTimeout(() => end(false), 15000);
+    clipEl.src = src;
+    const p = clipEl.play(); if (p && p.catch) p.catch(() => end(false));
+  });
+}
+async function speak(text, lang, rate = 1, forceVoice) {
+  if (lang === 'es-MX' && !forceVoice) {
+    const src = clipFor(text, rate);
+    if (src && await playClip(src)) return;
+  }
+  return speakTTS(text, lang, rate, forceVoice);
+}
+function speakTTS(text, lang, rate = 1, forceVoice) {
   return new Promise(res => {
     if (!hasTTS) return res();
     const u = new SpeechSynthesisUtterance(text);
@@ -453,6 +485,7 @@ async function start(mode) {
   // --- everything audio-related must be primed synchronously inside the tap ---
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  primeClips();
   const lockP = lockScreen();
   const mic = await warmMic();
   const locked = await lockP;
@@ -490,6 +523,7 @@ async function start(mode) {
 function stopNow() {
   if (!S.active) return;
   S.active = false; S.endReason = 'stopped';
+  stopClip();
   try { speechSynthesis.cancel(); } catch (e) {}
   try { curRec && curRec.abort(); } catch (e) {}
 }
@@ -498,6 +532,7 @@ let finishing = false;
 async function finish() {
   if (finishing) return; finishing = true;
   S.active = false; clearInterval(S.th);
+  stopClip();
   try { speechSynthesis.cancel(); } catch (e) {}
   commitTime();
   const R = S.results, n = R.length;
