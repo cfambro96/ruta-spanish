@@ -9,9 +9,9 @@ phrases.js. Output, for level L and phrase NN:
   audio/wL-NN.mp3  picture words for the games
   audio/cue-*.mp3  spoken feedback, in the order of CUES below
 
-Needs ffmpeg and numpy.  Run: python3 tools/build_audio.py
+Needs ffmpeg and numpy.  Run: python3 tools/build_audio.py [first level]
 """
-import pathlib, subprocess
+import pathlib, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
@@ -52,10 +52,16 @@ def split(x, want, gap=1.2, pad=0.08):
 
 def quiet(sec): return np.zeros(int(sec * SR), np.float32)
 
+def takes(n, lang):
+    """Level 1 is two takes of 16, levels 2-10 one take of 30 each, levels 11-30 four levels to a take of 120."""
+    cut = lambda name, k: split(decode(ROOT / f'tools/source/{lang}-{name}.mp3'), k)
+    if n == 1: return cut(1, 16) + cut(2, 16)
+    if n <= 10: return cut(f'L{n:02d}', 30)
+    first = n - (n - 11) % 4
+    return cut(f'L{first}-{first + 3}', 120)[(n - first) * 30:(n - first + 1) * 30]
+
 def level(n):
-    """Takes for level 1 are in two halves of 16; later levels are one take of 30."""
-    parts = [(f'{{}}-{i}', 16) for i in (1, 2)] if n == 1 else [(f'{{}}-L{n:02d}', 30)]
-    en, es = (sum((split(decode(ROOT / 'tools/source' / (f.format(l) + '.mp3')), k) for f, k in parts), []) for l in ('en', 'es'))
+    en, es = takes(n, 'en'), takes(n, 'es')
     rng = np.random.default_rng(n)
     for i, (e, s) in enumerate(zip(en, es), 1):
         sl = slow(s)
@@ -67,15 +73,16 @@ def level(n):
         for kind, clip in (('en', e), ('es', s), ('slow', sl)): encode(clip, f'{base}-{kind}.mp3')
     return f'level {n}: {len(en)} phrases'
 
-def main():
+def main(first=1):
+    """Pass a level number to rebuild only from that level up."""
     (ROOT / 'audio').mkdir(exist_ok=True)
     with ThreadPoolExecutor(4) as pool:
-        for line in pool.map(level, range(1, 11)): print(line)
-    words = sum((split(decode(ROOT / f'tools/source/words-{i}.mp3'), k) for i, k in ((1, 36), (2, 36), (3, 48))), [])
+        for line in pool.map(level, range(first, 31)): print(line)
+    words = sum((split(decode(ROOT / f'tools/source/words-{i}.mp3'), k) for i, k in ((1, 36), (2, 36), (3, 48), (4, 120), (5, 120))), [])
     for i, w in enumerate(words): encode(w, ROOT / f'audio/w{i // 12 + 1}-{i % 12 + 1:02d}.mp3')
     for lang, names in CUES.items():
         for name, clip in zip(names, split(decode(ROOT / f'tools/source/cues-{lang}.mp3'), len(names))):
             encode(clip, ROOT / f'audio/cue-{name}.mp3')
 
 if __name__ == '__main__':
-    main()
+    main(*map(int, sys.argv[1:]))

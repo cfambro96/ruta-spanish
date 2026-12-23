@@ -1,6 +1,6 @@
 /* Offline support: page is network-first (updates arrive), audio is cache-first (works in dead zones). */
 importScripts('phrases.js');
-const CACHE = 'ruta-3';   // bump when audio, pictures or phrases change
+const CACHE = 'ruta-4';   // bump when audio, pictures or phrases change
 const CUES = ['go', 'good1', 'good2', 'good3', 'again', 'next', 'done', 'silent', 'placement', 'test', 'pass', 'fail', 'placed', 'retry'];
 const FILES = ['./', 'phrases.js', ...self.RUTA_LEVELS.map((_, i) => 'img/l' + (i + 1) + '.jpg'), ...CUES.map(c => 'audio/cue-' + c + '.mp3'), ...self.RUTA_FILES(1)];
 // Levels 2+ are cached as the page asks for them, so installing does not download everything at once.

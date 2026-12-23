@@ -130,7 +130,6 @@ select{font:inherit;color:var(--fg);background:var(--card2);border:0;border-radi
     <div class="stat"><b id="sSes">0</b><span>Sessions</span></div>
     <div class="stat"><b id="sMast">0</b><span>Phrases passed</span></div>
   </div>
-  <div class="card"><h2>Levels</h2><div id="levels"></div></div>
   <div class="card">
     <h2>Check yourself</h2>
     <div class="msg" style="margin-bottom:12px">Both use the microphone.</div>
@@ -139,6 +138,7 @@ select{font:inherit;color:var(--fg);background:var(--card2);border:0;border-radi
       <button id="bTest"><span id="testName"></span><span class="sub" id="testSub"></span></button>
     </div>
   </div>
+  <div class="card"><h2>Levels</h2><div id="levels"></div></div>
   <div class="card"><h2>Recent sessions</h2><div id="log"></div></div>
 </div>
 
@@ -250,7 +250,9 @@ function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (!d.v) { d.voice = null; d.v = 2; }   // move everyone to the recorded voice once; phone voices drop car Bluetooth
-    return Object.assign(blank(), d);
+    const p = Object.assign(blank(), d);
+    if (p.unlocked < LEVELS.length && p.levelBest[p.unlocked] >= PASS) p.unlocked++;   // levels were added after this one was passed
+    return p;
   } catch (e) { return blank(); }
 }
 let P = load();
@@ -280,7 +282,7 @@ const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s /
 /* ---------- fuzzy scoring ---------- */
 const NUMS = 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce'.split(' ');
 function norm(s) {
-  return String(s || '').replace(/\b(\d{1,2})(:00)?\b/g, (m, d) => NUMS[+d] || m)   // recognizers write "2" for "dos"
+  return String(s || '').replace(/\b(\d{1,2})(:00)?\b/g, (m, d) => NUMS[+d] || (d === '20' ? 'veinte' : m))   // recognizers write "2" for "dos"
     .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -736,7 +738,7 @@ function startGame(kind, n) {
   if (kind === 'match') {
     const review = n > 1 ? shuffle(LEVELS.slice(0, n - 1).flatMap(x => x.words)).slice(0, 2) : [];
     G.qs = shuffle(shuffle(l.words).slice(0, g.rounds - review.length).concat(review));
-    const types = ['w2p', 'w2e', 'p2s', 'e2s'].concat(n >= 4 ? ['listen'] : []);
+    const types = ['w2p', 'w2e', 'p2s', 'e2s'].concat(n >= 4 ? ['listen'] : [], n >= 11 ? ['listen'] : [], n >= 21 ? ['listen'] : []);   // more by ear as levels rise
     G.types = shuffle(Array.from({ length: g.rounds }, (_, i) => types[i % types.length]));
   } else G.qs = shuffle(l.phrases.filter(p => { const k = p.es.split(' ').length; return k >= 3 && k <= 9; })).slice(0, g.rounds);
   $('#gName').textContent = g.name + ', level ' + n;
@@ -782,7 +784,7 @@ function askMatch(q, type) {
 const bare = w => w.replace(/[¿?¡!.,]/g, '');
 const tilesOf = p => p.es.split(' ').map((w, i) => { w = bare(w); return i ? w : w.toLowerCase(); });
 function askBuild(q) {
-  const words = tilesOf(q), extra = G.n >= 7 ? 3 : G.n >= 4 ? 2 : 0;
+  const words = tilesOf(q), extra = G.n >= 21 ? 5 : G.n >= 11 ? 4 : G.n >= 7 ? 3 : G.n >= 4 ? 2 : 0;
   const decoys = [...new Set(shuffle(LEVELS[G.n - 1].phrases.filter(p => p !== q)).flatMap(tilesOf))].filter(w => !words.includes(w)).slice(0, 40);
   const url = file(q, 'es'), slots = $('#slots'), tiles = $('#tiles');
   $('#ask').append(el('div', 'hint', 'Build this in Spanish'), el('div', 'word', q.en), replayButton(url, 'Hear it'));
@@ -829,7 +831,11 @@ function renderVoices() {
     .forEach(v => rows.push(item(v.name, 'Phone voice, ' + vlang(v), cur === v ? 'Selected' : '', 'ok', pick(v.voiceURI, () => tts('Hola, vamos a practicar español.', v)))));
   $('#voices').replaceChildren(...rows);
 }
-function go(id) { stopSample(); renderAll(); view(id); }
+function go(id) {
+  stopSample(); renderAll(); view(id);
+  const open = $('#gLevels').querySelectorAll('button');
+  if (id === 'play' && open.length > 4) open[open.length - 1].scrollIntoView({ block: 'center' });   // newest open level, not level 1
+}
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
