@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
 """Build the app's audio from the recorded takes in tools/source.
 
-Each take holds 16 phrases separated by ~1.5 s of silence, in the same order as
-RAW in index.html. Output, per phrase NN:
-  audio/NN-en.mp3, NN-es.mp3, NN-slow.mp3   single clips, used by scored practice
-  audio/NN.mp3   listen-only track: English, Spanish, your turn, slow, your turn, Spanish
+Each take holds phrases separated by ~1.5 s of silence, in the same order as
+phrases.js. Output, for level L and phrase NN:
+  audio/lL-NN-en.mp3, -es, -slow   single clips, used by scored practice
+  audio/lL-NN.mp3  listen-only track: English, Spanish, your turn, slow, your turn, Spanish
                  (the repeat pauses are part of the track, so playback never stops)
+  audio/wL-NN.mp3  picture words for the games
   audio/cue-*.mp3  spoken feedback, in the order of CUES below
 
 Needs ffmpeg and numpy.  Run: python3 tools/build_audio.py
 """
 import pathlib, subprocess
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 SR = 44100
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CUES = {'es': ['go', 'good1', 'good2', 'good3', 'again', 'next'],
         'en': ['done', 'silent', 'placement', 'test', 'pass', 'fail', 'placed', 'retry']}
-rng = np.random.default_rng(1)
 
 def decode(path, *filters):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), *filters, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                          check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 
-def encode(x, path):
+def encode(x, path, rate='64k'):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
-                    '-b:a', '64k', '-map_metadata', '-1', str(path)], input=x.astype(np.float32).tobytes(), check=True)
+                    '-b:a', rate, '-map_metadata', '-1', str(path)], input=x.astype(np.float32).tobytes(), check=True)
 
 def slow(x, tempo=0.75):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
                         '-af', f'atempo={tempo}', '-f', 'f32le', '-'], input=x.tobytes(), check=True, capture_output=True)
     return np.frombuffer(r.stdout, np.float32).copy()
 
-def split(x, want=16, gap=1.2, pad=0.08):
+def split(x, want, gap=1.2, pad=0.08):
     """Cut a take at every silence longer than `gap` seconds."""
     hop = SR // 100
     rms = np.sqrt(np.mean(x[:len(x) // hop * hop].reshape(-1, hop) ** 2, axis=1))
@@ -51,23 +52,30 @@ def split(x, want=16, gap=1.2, pad=0.08):
 
 def quiet(sec): return np.zeros(int(sec * SR), np.float32)
 
-def main():
-    takes = {l: sum((split(decode(ROOT / f'tools/source/{l}-{i}.mp3')) for i in (1, 2)), []) for l in ('en', 'es')}
-    (ROOT / 'audio').mkdir(exist_ok=True)
-    total = 0
-    for i, (en, es) in enumerate(zip(takes['en'], takes['es']), 1):
-        sl = slow(es)
+def level(n):
+    """Takes for level 1 are in two halves of 16; later levels are one take of 30."""
+    parts = [(f'{{}}-{i}', 16) for i in (1, 2)] if n == 1 else [(f'{{}}-L{n:02d}', 30)]
+    en, es = (sum((split(decode(ROOT / 'tools/source' / (f.format(l) + '.mp3')), k) for f, k in parts), []) for l in ('en', 'es'))
+    rng = np.random.default_rng(n)
+    for i, (e, s) in enumerate(zip(en, es), 1):
+        sl = slow(s)
         turn = lambda clip: quiet(len(clip) / SR * 1.2 + 1.5)
-        t = np.concatenate([quiet(.4), en, quiet(.7), es, turn(es), sl, turn(sl), es, quiet(1.1)])
+        t = np.concatenate([quiet(.4), e, quiet(.7), s, turn(s), sl, turn(sl), s, quiet(1.1)])
         t += rng.normal(0, 0.0005, len(t)).astype(np.float32)    # inaudible (-66 dB) floor: some car stereos mute on pure silence
-        encode(t, ROOT / f'audio/{i:02d}.mp3')
-        for kind, clip in (('en', en), ('es', es), ('slow', sl)): encode(clip, ROOT / f'audio/{i:02d}-{kind}.mp3')
-        total += len(t) / SR
-        print(f'{i:02d}  en {len(en)/SR:.2f}s  es {len(es)/SR:.2f}s  track {len(t)/SR:.1f}s')
+        base = ROOT / f'audio/l{n}-{i:02d}'
+        encode(t, f'{base}.mp3', '48k')
+        for kind, clip in (('en', e), ('es', s), ('slow', sl)): encode(clip, f'{base}-{kind}.mp3')
+    return f'level {n}: {len(en)} phrases'
+
+def main():
+    (ROOT / 'audio').mkdir(exist_ok=True)
+    with ThreadPoolExecutor(4) as pool:
+        for line in pool.map(level, range(1, 11)): print(line)
+    words = sum((split(decode(ROOT / f'tools/source/words-{i}.mp3'), k) for i, k in ((1, 36), (2, 36), (3, 48))), [])
+    for i, w in enumerate(words): encode(w, ROOT / f'audio/w{i // 12 + 1}-{i % 12 + 1:02d}.mp3')
     for lang, names in CUES.items():
         for name, clip in zip(names, split(decode(ROOT / f'tools/source/cues-{lang}.mp3'), len(names))):
             encode(clip, ROOT / f'audio/cue-{name}.mp3')
-    print(f'total {total/60:.1f} min')
 
 if __name__ == '__main__':
     main()

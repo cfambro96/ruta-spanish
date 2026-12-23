@@ -25,7 +25,7 @@ button:active{filter:brightness(1.25)}button:disabled{opacity:.4}
 button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
 .sub{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:4px}
 .big{background:var(--acc);font-size:28px;font-weight:700;border-radius:28px;padding:24px 16px}
-#bStart{flex:1;min-height:240px;max-height:380px;font-size:36px}
+#bStart{flex:1;min-height:150px;max-height:260px;font-size:36px}
 .alt{padding:20px 16px;font-weight:600;font-size:19px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .warn{background:#3b2a05;color:var(--warn);border-radius:14px;padding:12px 14px;font-size:15px}
@@ -40,6 +40,28 @@ button.li{background:none;border-radius:0;text-align:left}
 .ok{color:var(--ok)!important}.warnc{color:var(--warn)!important}.bad{color:var(--bad)!important}
 ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
 .danger{background:none;color:var(--bad)}
+select{font:inherit;color:var(--fg);background:var(--card2);border:0;border-radius:14px;padding:14px;width:100%}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:var(--card)}
+.hero img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover}
+.hero .in{padding:14px 16px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+.li img{width:76px;height:54px;object-fit:cover;border-radius:10px;flex:none}.li .grow{flex:1}
+.li.locked img{filter:grayscale(1) brightness(.5)}
+.seg{display:flex;background:var(--card);border-radius:18px;padding:4px}.seg button{background:none;padding:12px;border-radius:14px;color:var(--mut)}.seg .on{background:var(--acc);color:#fff;font-weight:600}
+.words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.words button{padding:10px 4px;font-size:15px;line-height:1.2}.pic{display:block;font-size:40px;line-height:1.25}
+/* games */
+#ask{text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#ask .hint{font-size:17px;color:var(--mut)}#ask .word{font-size:36px;font-weight:700;line-height:1.15}#ask .pic{font-size:104px;line-height:1.1}
+#ask button{width:auto;padding:12px 22px}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+#opts button{min-height:84px;font-size:20px;font-weight:600;padding:10px}#opts .pic{font-size:60px}
+.right{background:#065f46!important}.wrong{background:#7f1d1d!important}
+#slots,#tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start}
+#slots{min-height:120px;padding:12px;border-radius:18px;background:var(--card)}#tiles{min-height:130px;margin-top:auto}
+#slots button,#tiles button{width:auto;padding:12px 16px;font-size:20px;border-radius:14px}
+#gFoot{min-height:64px}#gFoot .big{font-size:20px;padding:18px}
+.stars{color:var(--warn);letter-spacing:2px}
 /* tabs */
 #tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101829;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
 #tabs button{flex:1;background:none;border-radius:12px;padding:8px 2px;font-size:13px;color:var(--mut)}
@@ -60,28 +82,43 @@ ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){#status i{animation:none!important}}
 .ctl button{font-size:22px;font-weight:700;padding:26px 8px;border-radius:22px}
 .stop{background:#7f1d1d;font-size:24px;font-weight:700;padding:26px;border-radius:22px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);background:#7f1d1d;color:#fff;padding:14px 16px;border-radius:14px;font-size:16px;display:none;z-index:9}
+#toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 12px);background:#7f1d1d;color:#fff;padding:14px 16px;border-radius:14px;font-size:16px;display:none;z-index:9}
 </style>
 </head>
 <body>
 
 <!-- DRIVE -->
 <div id="home" class="view">
-  <h1>Ruta</h1>
+  <div class="head"><h1>Ruta</h1><span class="msg" id="streak"></span></div>
   <div id="compat" class="warn" style="display:none"></div>
-  <button class="big" id="bStart">Start driving<span class="sub">15 minutes. Listen, repeat, get scored.</span></button>
-  <button class="alt" id="bListen">Listen only<span class="sub">No microphone, no scoring. Music-quality sound.</span></button>
-  <div class="card">
-    <h2 id="lvName"></h2>
-    <div class="msg" id="lvText"></div>
-    <div class="bar"><i id="lvBar"></i></div>
+  <div class="hero">
+    <img id="lvImg" alt="">
+    <div class="in">
+      <select id="lvPick" aria-label="Level"></select>
+      <div class="msg" id="lvText" style="margin-top:12px"></div>
+      <div class="bar"><i id="lvBar"></i></div>
+    </div>
   </div>
+  <button class="big" id="bStart">Start driving<span class="sub">15 minutes. Listen, repeat, get scored.</span></button>
+  <button class="alt" id="bListen">Listen only<span class="sub">No microphone, no scoring</span></button>
+</div>
+
+<!-- PLAY -->
+<div id="play" class="view">
+  <h1>Play</h1>
+  <div class="seg"><button data-g="match">Match</button><button data-g="build">Build</button></div>
+  <div class="msg" id="gInfo"></div>
+  <div class="card" id="gLevels" style="padding:4px 16px"></div>
 </div>
 
 <!-- PHRASES -->
 <div id="phrases" class="view">
   <h1>Phrases</h1>
-  <div class="msg">Tap a phrase to hear it. Your last score is on the right.</div>
+  <select id="phPick" aria-label="Level"></select>
+  <div class="hero"><img id="phImg" alt=""></div>
+  <h2 style="margin:6px 0 0">Picture words</h2>
+  <div class="words" id="wList"></div>
+  <h2 style="margin:6px 0 0">Phrases</h2>
   <div class="card" id="pList" style="padding:4px 16px"></div>
 </div>
 
@@ -99,7 +136,7 @@ ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
     <div class="msg" style="margin-bottom:12px">Both use the microphone.</div>
     <div class="row">
       <button id="bPlace">Placement<span class="sub" id="placeSub"></span></button>
-      <button id="bTest">Level 1 test<span class="sub" id="testSub"></span></button>
+      <button id="bTest"><span id="testName"></span><span class="sub" id="testSub"></span></button>
     </div>
   </div>
   <div class="card"><h2>Recent sessions</h2><div id="log"></div></div>
@@ -150,6 +187,24 @@ ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
   <button class="stop" id="plStop">Stop</button>
 </div>
 
+<!-- GAME -->
+<div id="game" class="view full">
+  <div class="top"><span id="gName"></span><span id="gCount"></span><button id="gQuit" style="width:auto;padding:10px 16px">Quit</button></div>
+  <div class="bar" style="margin:0"><i id="gBar"></i></div>
+  <div id="ask"></div>
+  <div id="slots"></div>
+  <div id="tiles"></div>
+  <div id="opts"></div>
+  <div id="gFoot"></div>
+</div>
+<div id="gend" class="view full">
+  <h1 id="eTitle"></h1>
+  <div class="card" style="text-align:center"><div class="stars" id="eStars" style="font-size:52px"></div><div id="eScore" style="font-size:26px;font-weight:700"></div><div class="msg" id="eMsg"></div></div>
+  <button class="big" id="eNext"></button>
+  <button id="eBack">All levels</button>
+  <div class="card" id="eList"></div>
+</div>
+
 <!-- DONE -->
 <div id="done" class="view full">
   <h1 id="dTitle"></h1>
@@ -161,12 +216,14 @@ ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
 
 <nav id="tabs">
   <button data-v="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6M14.5 10.5h6M12 14.5V21"/></svg>Drive</button>
+  <button data-v="play"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M14 17l2 2 4-5"/></svg>Play</button>
   <button data-v="phrases"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Phrases</button>
   <button data-v="progress"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>Progress</button>
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
 </nav>
 <div id="toast" role="alert"></div>
 
+<script src="phrases.js"></script>
 <script>
 (() => {
 'use strict';
@@ -179,50 +236,16 @@ const TEST_N = 10;             // phrases in a level test
 const RATE_SLOW = 0.6;         // phone voices only; the recorded slow clips are separate files
 const KEY = 'ruta_v1';
 
-/* ---------- content: [English, Spanish (es-MX), placement-check flag] ---------- */
-const RAW = [
-  ['Good morning.', 'Buenos días.', 1],
-  ['How are you?', '¿Cómo estás?'],
-  ["I'm fine, thank you.", 'Estoy bien, gracias.'],
-  ['Nice to meet you.', 'Mucho gusto.'],
-  ['What is your name?', '¿Cómo te llamas?', 1],
-  ['Where are you from?', '¿De dónde eres?'],
-  ["I'm from the United States.", 'Soy de Estados Unidos.'],
-  ["I don't understand.", 'No entiendo.'],
-  ['Can you repeat that, please?', '¿Puede repetir, por favor?'],
-  ['Speak more slowly, please.', 'Hable más despacio, por favor.', 1],
-  ['Excuse me.', 'Disculpe.'],
-  ['How much does it cost?', '¿Cuánto cuesta?', 1],
-  ['I would like a coffee, please.', 'Quisiera un café, por favor.', 1],
-  ['The check, please.', 'La cuenta, por favor.'],
-  ['Where is the bathroom?', '¿Dónde está el baño?'],
-  ['I need help.', 'Necesito ayuda.'],
-  ['Do you speak English?', '¿Habla inglés?'],
-  ['I speak a little Spanish.', 'Hablo un poco de español.'],
-  ['What time is it?', '¿Qué hora es?'],
-  ['Today is a beautiful day.', 'Hoy es un día hermoso.'],
-  ['I am hungry.', 'Tengo hambre.'],
-  ['I am thirsty.', 'Tengo sed.'],
-  ['Where is the gas station?', '¿Dónde está la gasolinera?', 1],
-  ['Turn left at the corner.', 'Da vuelta a la izquierda en la esquina.'],
-  ['Go straight ahead.', 'Sigue derecho.'],
-  ['I live near here.', 'Vivo cerca de aquí.'],
-  ['See you tomorrow.', 'Hasta mañana.'],
-  ['Thank you very much.', 'Muchas gracias.'],
-  ["You're welcome.", 'De nada.'],
-  ["I don't know.", 'No sé.'],
-  ['I want to practice Spanish.', 'Quiero practicar español.'],
-  ['Have a good day.', 'Que tengas un buen día.']
-];
-const LEVELS = [{
-  n: 1, name: 'Everyday basics', ready: true,
-  phrases: RAW.map((x, i) => ({ id: 'l1-' + String(i + 1).padStart(2, '0'), idx: i, en: x[0], es: x[1], pl: !!x[2] }))
-}, {
-  n: 2, name: 'Coming later', ready: false, phrases: []
-}];
+/* ---------- content (phrases.js) ---------- */
+const nn = i => String(i + 1).padStart(2, '0');
+const LEVELS = RUTA_LEVELS.map((l, k) => ({
+  n: k + 1, name: l.name, img: 'img/l' + (k + 1) + '.jpg',
+  phrases: l.phrases.map((x, i) => ({ id: 'l' + (k + 1) + '-' + nn(i), idx: i, en: x[0], es: x[1], pl: !!x[2] })),
+  words: l.words.map((w, i) => ({ es: w[0], pic: w[1], en: w[2], url: 'audio/w' + (k + 1) + '-' + nn(i) + '.mp3' }))
+}));
 
 /* ---------- storage ---------- */
-const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [], voice: null, v: 2 });
+const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [], voice: null, v: 2, level: null, games: { match: {}, build: {} }, days: [] });
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -240,20 +263,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const cls = n => n >= PASS ? 'ok' : n >= 60 ? 'warnc' : 'bad';
-const file = (p, kind) => 'audio/' + p.id.slice(-2) + (kind ? '-' + kind : '') + '.mp3';
+const file = (p, kind) => 'audio/' + p.id + (kind ? '-' + kind : '') + '.mp3';
 function toast(t, ms = 7000) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', ms); }
-const TABS = ['home', 'phrases', 'progress', 'settings'];
+const TABS = ['home', 'play', 'phrases', 'progress', 'settings'];
 function view(id) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
   $('#tabs').style.display = TABS.includes(id) ? '' : 'none';
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.v === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
 }
+const today = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function markDay() { if (P.days[P.days.length - 1] !== today()) P.days = P.days.concat(today()).slice(-400); }
+function streak() { const d = new Set(P.days); let n = 0, i = d.has(today()) ? 0 : 1; while (d.has(today(i++))) n++; return n; }
 const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- fuzzy scoring ---------- */
+const NUMS = 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce'.split(' ');
 function norm(s) {
-  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return String(s || '').replace(/\b(\d{1,2})(:00)?\b/g, (m, d) => NUMS[+d] || m)   // recognizers write "2" for "dos"
+    .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function lev(a, b) {
@@ -443,7 +471,7 @@ function record(p, r) {
   S.results.push({ p, score: r.score, marks: r.marks });
   $('#count').textContent = S.results.length + (S.total ? ' of ' + S.total : ' done');
   if (S.mode === 'practice' && !S.counted) { S.counted = true; P.sessions++; }
-  commitTime();
+  markDay(); commitTime();
 }
 
 /* ---------- one phrase ----------
@@ -483,7 +511,8 @@ async function drill(p, retries) {
 }
 
 /* ---------- picking phrases ---------- */
-function practiceLevel() { return Math.min(P.unlocked, LEVELS.filter(l => l.ready).length); }
+function practiceLevel() { const top = Math.min(P.unlocked, LEVELS.length); return Math.min(P.level || top, top); }
+function setLevel(n) { P.level = n; save(); warm(n); renderAll(); }
 function pickNext(list) {
   const now = Date.now();
   let pool = list;
@@ -527,7 +556,7 @@ async function start(mode) {
   // everything audio-related must begin inside the tap
   openAudio();
   const lockP = lockScreen();
-  const lvl = LEVELS[(mode === 'practice' ? practiceLevel() : 1) - 1];
+  const lvl = LEVELS[(mode === 'placement' ? 1 : practiceLevel()) - 1];
   Object.assign(S, { cmd: null, breaks: 0, micErrs: 0, lastErr: '', missing: false, results: [], recent: [], silent: 0, counted: false, endReason: 'stopped', total: 0 });
   $('#mode').textContent = mode === 'practice' ? 'Level ' + lvl.n : mode === 'placement' ? 'Placement' : 'Level ' + lvl.n + ' test';
   ['#en', '#es', '#heard', '#count'].forEach(s => $(s).textContent = ''); showScore(null);
@@ -579,7 +608,11 @@ async function finish() {
     msg = avg >= PASS ? 'Strong start. Try the Level 1 test.' : avg >= 60 ? 'Solid base. Do a few sessions, then the Level 1 test.' : 'Start with practice sessions and build up.';
   } else {
     P.levelBest[S.level] = Math.max(P.levelBest[S.level] || 0, avg);
-    if (avg >= PASS) { P.unlocked = Math.max(P.unlocked, S.level + 1); title = 'Level ' + S.level + ' passed'; msg = 'More levels are on the way.'; say = 'pass'; }
+    if (avg >= PASS) {
+      title = 'Level ' + S.level + ' passed'; say = 'pass';
+      if (S.level < LEVELS.length) { P.unlocked = Math.max(P.unlocked, S.level + 1); P.level = S.level + 1; warm(P.level); msg = 'Level ' + P.level + ' is open: ' + LEVELS[S.level].name + '.'; }
+      else msg = 'That was the last level. You finished Ruta.';
+    }
     else { title = 'Not yet'; msg = 'You need ' + PASS + '%. Do a few more sessions and try again.'; say = 'fail'; }
   }
   if (S.endReason === 'error') msg = S.errMsg;
@@ -626,7 +659,7 @@ function startListen() {
   if ('mediaSession' in navigator) for (const [k, f] of [['play', () => A.play()], ['pause', () => A.pause()], ['nexttrack', () => track(L.i + 1)], ['previoustrack', () => track(L.i - 1)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {}
 }
 function stopListen() { L.on = false; A.pause(); unlockScreen(); pin('auto'); go('home'); }
-A.onended = () => { if (!L.on) return; P.seconds += A.duration || 0; save(); track(L.i + 1); };
+A.onended = () => { if (!L.on) return; P.seconds += A.duration || 0; markDay(); save(); track(L.i + 1); };
 A.onerror = () => { if (L.on) toast('This track could not load. Check your connection.'); };
 A.onplay = A.onpause = () => { $('#plPlay').textContent = A.paused ? 'Play' : 'Pause'; };
 
@@ -642,24 +675,156 @@ function item(title, sub, right, rightCls, onclick) {
   r.append(t, el('span', 'pill ' + (rightCls || ''), right)); if (onclick) r.onclick = onclick;
   return r;
 }
+function pickTile(l, sub, right, rightCls, onclick) {
+  const r = item(l.n + '. ' + l.name, sub, right, rightCls, onclick), im = el('img');
+  im.src = l.img; im.alt = ''; im.loading = 'lazy'; r.firstChild.className = 'grow'; r.prepend(im); if (!onclick) r.classList.add('locked');
+  return r;
+}
+function hear(url) { stopSample(); sample.src = url; sample.play().catch(() => {}); }
+function fillPick(sel, val, open) { sel.replaceChildren(...LEVELS.map(l => { const o = el('option', '', 'Level ' + l.n + ': ' + l.name + (open(l) ? '' : ' (locked)')); o.value = l.n; o.disabled = !open(l); return o; })); sel.value = val; }
+let phLevel = null;
 function renderAll() {
-  const l = LEVELS[practiceLevel() - 1], m = passed(l);
-  $('#lvName').textContent = 'Level ' + l.n + ': ' + l.name;
-  $('#lvText').textContent = m + ' of ' + l.phrases.length + ' phrases passed';
+  const l = LEVELS[practiceLevel() - 1], m = passed(l), days = streak();
+  $('#streak').textContent = days ? days + (days === 1 ? ' day' : ' days') + ' in a row' : '';
+  $('#lvImg').src = l.img; fillPick($('#lvPick'), l.n, x => x.n <= P.unlocked);
+  $('#lvText').textContent = m + ' of ' + l.phrases.length + ' phrases passed' + (l.n === Math.min(P.unlocked, LEVELS.length) && l.n < LEVELS.length ? '. Pass the test in Progress to open Level ' + (l.n + 1) + '.' : '');
   $('#lvBar').style.width = 100 * m / l.phrases.length + '%';
-  $('#sMin').textContent = Math.floor(P.seconds / 60); $('#sSes').textContent = P.sessions; $('#sMast').textContent = m;
+  $('#sMin').textContent = Math.floor(P.seconds / 60); $('#sSes').textContent = P.sessions; $('#sMast').textContent = LEVELS.reduce((a, x) => a + passed(x), 0);
   $('#placeSub').textContent = P.placement ? 'Last ' + P.placement.score + '%' : '6 phrases, 2 min';
-  $('#testSub').textContent = P.levelBest[1] != null ? 'Best ' + P.levelBest[1] + '%' : 'Need ' + PASS + '% to pass';
-  $('#pList').replaceChildren(...l.phrases.map(p => { const st = P.phrases[p.id]; return item(p.es, p.en, st ? st.last + '%' : 'New', st && cls(st.last), () => { stopSample(); sample.src = file(p, 'es'); sample.play().catch(() => {}); }); }));
-  $('#levels').replaceChildren(...LEVELS.map(x => x.ready ? item('Level ' + x.n + ': ' + x.name, passed(x) + ' of ' + x.phrases.length + ' phrases passed', P.levelBest[x.n] >= PASS ? 'Passed' : 'In progress', P.levelBest[x.n] >= PASS && 'ok')
-    : item('Level ' + x.n, 'Not available yet', P.unlocked >= x.n ? 'Unlocked' : 'Locked')));
+  $('#testName').textContent = 'Level ' + l.n + ' test';
+  $('#testSub').textContent = P.levelBest[l.n] != null ? 'Best ' + P.levelBest[l.n] + '%' : 'Need ' + PASS + '% to pass';
+
+  const v = LEVELS[(phLevel || l.n) - 1];
+  fillPick($('#phPick'), v.n, () => true); $('#phImg').src = v.img;
+  $('#wList').replaceChildren(...v.words.map(w => { const b = el('button'); b.append(el('span', 'pic', w.pic), w.es); b.onclick = () => hear(w.url); return b; }));
+  $('#pList').replaceChildren(...v.phrases.map(p => { const st = P.phrases[p.id]; return item(p.es, p.en, st ? st.last + '%' : 'New', st && cls(st.last), () => hear(file(p, 'es'))); }));
+
+  $('#levels').replaceChildren(...LEVELS.map(x => x.n <= P.unlocked
+    ? pickTile(x, passed(x) + ' of ' + x.phrases.length + ' passed', P.levelBest[x.n] >= PASS ? 'Passed' : 'Open', P.levelBest[x.n] >= PASS && 'ok', () => { setLevel(x.n); go('home'); })
+    : pickTile(x, 'Pass the Level ' + (x.n - 1) + ' test', 'Locked')));
   const log = P.log.slice(-8).reverse();
   $('#log').replaceChildren(...(log.length ? log.map(g => item(new Date(g.ts).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }),
     { practice: 'Practice', placement: 'Placement', test: 'Level test' }[g.mode] + ', ' + g.n + ' phrases, ' + Math.max(1, Math.round(g.sec / 60)) + ' min', g.avg + '%', cls(g.avg))) : [el('div', 'msg', 'Your sessions will show up here.')]));
+  renderPlay();
+}
+
+/* ---------- games ----------
+   Match: Spanish to picture, Spanish to English, picture to Spanish, English to Spanish; audio-only from level 4; six choices from level 7.
+   Build: put the words of a phrase in order; extra words from level 4. */
+const GAMES = {
+  match: { name: 'Match', rounds: 12, need: 10, info: 'See or hear a word, then tap the picture or the translation.' },
+  build: { name: 'Build', rounds: 8, need: 6, info: 'Tap the Spanish words in the right order.' }
+};
+const G = { on: false, kind: 'match' };
+const starsFor = (kind, score) => { const g = GAMES[kind], miss = g.rounds - score; return score < g.need ? 0 : miss === 0 ? 3 : miss === 1 ? 2 : 1; };
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const gameOpen = (kind, n) => n <= P.unlocked || (P.games[kind][n - 1] || 0) >= GAMES[kind].need;
+function renderPlay() {
+  const g = GAMES[G.kind];
+  document.querySelectorAll('.seg button').forEach(b => { b.classList.toggle('on', b.dataset.g === G.kind); b.setAttribute('aria-pressed', b.dataset.g === G.kind); });
+  $('#gInfo').textContent = g.info + ' Get ' + g.need + ' of ' + g.rounds + ' to open the next level.';
+  $('#gLevels').replaceChildren(...LEVELS.map(l => {
+    const best = P.games[G.kind][l.n];
+    return gameOpen(G.kind, l.n) ? pickTile(l, best != null ? 'Best ' + best + ' of ' + g.rounds : 'Not played yet', best != null ? starText(starsFor(G.kind, best)) : 'Play', best != null && 'stars', () => startGame(G.kind, l.n))
+      : pickTile(l, 'Beat level ' + (l.n - 1) + ' first', 'Locked');
+  }));
+}
+function startGame(kind, n) {
+  stopSample(); warm(n);
+  const l = LEVELS[n - 1], g = GAMES[kind];
+  Object.assign(G, { on: true, kind, n, i: 0, score: 0, missed: [] });
+  if (kind === 'match') {
+    const review = n > 1 ? shuffle(LEVELS.slice(0, n - 1).flatMap(x => x.words)).slice(0, 2) : [];
+    G.qs = shuffle(shuffle(l.words).slice(0, g.rounds - review.length).concat(review));
+    const types = ['w2p', 'w2e', 'p2s', 'e2s'].concat(n >= 4 ? ['listen'] : []);
+    G.types = shuffle(Array.from({ length: g.rounds }, (_, i) => types[i % types.length]));
+  } else G.qs = shuffle(l.phrases.filter(p => { const k = p.es.split(' ').length; return k >= 3 && k <= 9; })).slice(0, g.rounds);
+  $('#gName').textContent = g.name + ', level ' + n;
+  view('game'); question();
+}
+function question() {
+  if (G.i >= G.qs.length) return endGame();
+  $('#gCount').textContent = (G.i + 1) + ' of ' + G.qs.length; $('#gBar').style.width = 100 * G.i / G.qs.length + '%';
+  ['#ask', '#opts', '#slots', '#tiles', '#gFoot'].forEach(x => $(x).replaceChildren());
+  const m = G.kind === 'match';
+  $('#opts').style.display = m ? '' : 'none'; $('#slots').style.display = $('#tiles').style.display = m ? 'none' : '';
+  m ? askMatch(G.qs[G.i], G.types[G.i]) : askBuild(G.qs[G.i]);
+}
+function answered(ok, q, label) {
+  if (ok) G.score++; else G.missed.push(q);
+  const b = el('button', 'big ' + (ok ? 'right' : 'wrong'), ok ? 'Right. Next' : label);
+  b.onclick = () => { stopSample(); G.i++; question(); };
+  $('#gFoot').replaceChildren(b);
+  const at = G.i;   // right answers move on by themselves; misses wait so the answer can be read
+  if (ok) setTimeout(() => { if (G.on && G.i === at && b.isConnected) { G.i++; question(); } }, 1500);
+}
+function replayButton(url, text) { const b = el('button', '', text); b.onclick = () => hear(url); return b; }
+function askMatch(q, type) {
+  const face = { w2p: 'es', w2e: 'es', listen: 'es', p2s: 'pic', e2s: 'en' }[type], want = { w2p: 'pic', listen: 'pic', w2e: 'en', p2s: 'es', e2s: 'es' }[type];
+  const others = LEVELS.slice(0, G.n).reverse().flatMap(l => shuffle(l.words)).filter(w => w !== q);   // choices from this level first
+  const opts = shuffle([q, ...others.slice(0, (G.n >= 7 ? 6 : 4) - 1)]);
+  $('#ask').append(el('div', 'hint', { w2p: 'Tap the picture', listen: 'Listen, then tap the picture', w2e: 'What does it mean?', p2s: 'What is this in Spanish?', e2s: 'Say it in Spanish' }[type]));
+  if (type !== 'listen') $('#ask').append(el('div', face === 'pic' ? 'pic' : 'word', q[face]));
+  if (face === 'es') { $('#ask').append(replayButton(q.url, 'Hear it again')); hear(q.url); }
+  let done = false;
+  opts.forEach(o => {
+    const b = el('button'); o === q && (b.dataset.a = 1);
+    b.append(want === 'pic' ? el('span', 'pic', o.pic) : o[want]); if (want === 'pic') b.setAttribute('aria-label', 'Picture: ' + o.en);
+    b.onclick = () => {
+      if (done) return; done = true;
+      const ok = o === q; b.classList.add(ok ? 'right' : 'wrong');
+      $('#opts [data-a]').classList.add('right'); hear(q.url);
+      answered(ok, q, q.es + ' = ' + q.en + '. Next');
+    };
+    $('#opts').append(b);
+  });
+}
+const bare = w => w.replace(/[¿?¡!.,]/g, '');
+const tilesOf = p => p.es.split(' ').map((w, i) => { w = bare(w); return i ? w : w.toLowerCase(); });
+function askBuild(q) {
+  const words = tilesOf(q), extra = G.n >= 7 ? 3 : G.n >= 4 ? 2 : 0;
+  const decoys = [...new Set(shuffle(LEVELS[G.n - 1].phrases.filter(p => p !== q)).flatMap(tilesOf))].filter(w => !words.includes(w)).slice(0, 40);
+  const url = file(q, 'es'), slots = $('#slots'), tiles = $('#tiles');
+  $('#ask').append(el('div', 'hint', 'Build this in Spanish'), el('div', 'word', q.en), replayButton(url, 'Hear it'));
+  if (G.n <= 3) hear(url);
+  const check = el('button', 'big', 'Check'); check.disabled = true; $('#gFoot').append(check);
+  let done = false;
+  shuffle(words.concat(shuffle(decoys).slice(0, extra))).forEach(w => {
+    const b = el('button', '', w);
+    b.onclick = () => { if (done) return; (b.parentNode === tiles ? slots : tiles).append(b); check.disabled = !slots.children.length; };
+    tiles.append(b);
+  });
+  check.onclick = () => {
+    done = true;
+    const got = [...slots.children], ok = got.map(b => b.textContent).join(' ') === words.join(' ');
+    got.forEach((b, i) => b.classList.add(b.textContent === words[i] ? 'right' : 'wrong'));
+    hear(url); answered(ok, q, q.es + ' Next');
+  };
+}
+function endGame() {
+  G.on = false; markDay();
+  const g = GAMES[G.kind], best = P.games[G.kind], st = starsFor(G.kind, G.score), last = G.n === LEVELS.length;
+  best[G.n] = Math.max(best[G.n] || 0, G.score); save();
+  $('#eTitle').textContent = st ? 'Level ' + G.n + ' beaten' : 'So close';
+  $('#eStars').textContent = starText(st); $('#eScore').textContent = G.score + ' of ' + g.rounds;
+  $('#eMsg').textContent = st ? (last ? 'That was the last level.' : 'Level ' + (G.n + 1) + ' is open.') : 'Get ' + g.need + ' to open the next level.';
+  const next = st && !last ? G.n + 1 : G.n;
+  $('#eNext').textContent = next > G.n ? 'Play level ' + next : 'Try again'; $('#eNext').onclick = () => startGame(G.kind, next);
+  $('#eList').style.display = G.missed.length ? '' : 'none';
+  $('#eList').replaceChildren(el('h2', '', 'Worth another look'), ...G.missed.map(q => item((q.pic ? q.pic + '  ' : '') + q.es, q.en, 'Hear', '', () => hear(q.url || file(q, 'es')))));
+  view('gend');
+}
+
+/* Fetch a level's audio in the background; sw.js keeps it for dead zones. */
+const warmed = new Set([1]);
+async function warm(n) {
+  if (warmed.has(n) || !('serviceWorker' in navigator)) return;
+  warmed.add(n);
+  try { await navigator.serviceWorker.ready; for (const f of RUTA_FILES(n)) await fetch(f); } catch (e) { warmed.delete(n); }
 }
 function renderVoices() {
   const cur = phoneVoice(), pick = (uri, preview) => () => { P.voice = uri; save(); renderVoices(); stopSample(); preview(); };
-  const rows = [item('Recorded voice', 'Mexico, recommended', cur ? '' : 'Selected', 'ok', pick(null, () => { sample.src = 'audio/01-es.mp3'; sample.play().catch(() => {}); }))];
+  const rows = [item('Recorded voice', 'Mexico, recommended', cur ? '' : 'Selected', 'ok', pick(null, () => { hear('audio/l1-01-es.mp3'); }))];
   voices.filter(v => /^es/i.test(vlang(v))).sort((a, b) => (vlang(b) === 'es-MX') - (vlang(a) === 'es-MX') || a.name.localeCompare(b.name))
     .forEach(v => rows.push(item(v.name, 'Phone voice, ' + vlang(v), cur === v ? 'Selected' : '', 'ok', pick(v.voiceURI, () => tts('Hola, vamos a practicar español.', v)))));
   $('#voices').replaceChildren(...rows);
@@ -668,6 +833,11 @@ function go(id) { stopSample(); renderAll(); view(id); }
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
+$('#lvPick').onchange = e => setLevel(+e.target.value);
+$('#phPick').onchange = e => { phLevel = +e.target.value; stopSample(); renderAll(); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { G.kind = b.dataset.g; renderPlay(); });
+$('#gQuit').onclick = () => { G.on = false; go('play'); };
+$('#eBack').onclick = () => go('play');
 $('#bStart').onclick = () => start('practice');
 $('#bPlace').onclick = () => start('placement');
 $('#bTest').onclick = () => start('test');
@@ -681,7 +851,7 @@ $('#plNext').onclick = () => track(L.i + 1);
 $('#plPlay').onclick = () => A.paused ? A.play().catch(() => {}) : A.pause();
 $('#plStop').onclick = stopListen;
 $('#bHome').onclick = () => { S.active = false; cutAudio(); go('home'); };
-$('#bReset').onclick = () => { if (confirm('Erase all progress on this device?')) { P = blank(); save(); renderAll(); renderVoices(); toast('Progress erased.', 3000); } };
+$('#bReset').onclick = () => { if (confirm('Erase all progress on this device?')) { P = blank(); save(); renderAll(); renderVoices(); phLevel = null; renderAll(); toast('Progress erased.', 3000); } };
 window.addEventListener('pagehide', () => { if (S.active) commitTime(); });
 
 if (!SR) {
@@ -690,7 +860,7 @@ if (!SR) {
   ['#bStart', '#bPlace', '#bTest'].forEach(s => $(s).disabled = true);
 }
 if (hasTTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} } else renderVoices();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => warm(practiceLevel())).catch(() => {});
 // generate a home-screen icon at runtime (no extra files needed)
 try {
   const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
