@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -10,134 +10,162 @@
 <meta name="theme-color" content="#0b1220">
 <title>Ruta – Spanish for the road</title>
 <style>
-:root{--bg:#0b1220;--card:#141d33;--card2:#1b2744;--fg:#eef2ff;--mut:#8b97b5;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--acc:#6366f1}
+:root{--bg:#0b1220;--card:#141d33;--card2:#1f2c4d;--line:#243153;--fg:#eef2ff;--mut:#9aa6c4;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--acc:#5b5ef0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
-.view{display:none;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.view{display:none;max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 96px)}
 .view.on{display:flex;flex-direction:column;gap:14px}
+.view.full{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 h1{margin:0;font-size:30px;letter-spacing:-.5px}
-h1 small{font-size:15px;color:var(--mut);font-weight:500;margin-left:6px}
-h2{margin:0 0 6px;font-size:15px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.card{background:var(--card);border-radius:18px;padding:14px 16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card);border-radius:16px;padding:12px 14px}
-.stat b{display:block;font-size:26px;letter-spacing:-.5px}
-.stat span{color:var(--mut);font-size:13px}
+h2{margin:0 0 8px;font-size:17px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.msg{font-size:15px;color:var(--mut)}
 button{font:inherit;color:inherit;border:0;border-radius:18px;padding:16px;background:var(--card2);width:100%;cursor:pointer}
-button:active{filter:brightness(1.25)}
-button:disabled{opacity:.4}
-.big{background:var(--acc);font-size:24px;font-weight:700;padding:26px 16px;border-radius:24px}
-.sub{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}
-.row{display:flex;gap:10px}
-.row>*{flex:1}
-.lvl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #243153}
-.lvl:first-of-type{border-top:0}
-.lvl .t{font-weight:600}.lvl .d{font-size:13px;color:var(--mut)}
-.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card2);white-space:nowrap}
-.pill.ok{background:#064e3b;color:var(--ok)}.pill.lock{color:var(--mut)}
-.bar{height:8px;background:#243153;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
-details{color:var(--mut);font-size:14px}summary{cursor:pointer}details ul{margin:8px 0 0;padding-left:18px}
-.link{background:none;color:var(--mut);font-size:13px;padding:8px;text-decoration:underline}
-.vrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #243153}
-.vrow:first-child{border-top:0}
-.vrow .nm{flex:1;padding:8px 0;background:none;text-align:left;border-radius:0}
-.vrow .nm.sel{color:var(--ok);font-weight:700}
-.vrow .pl{width:52px;padding:10px 0;border-radius:14px}
-.warn{background:#3b2a05;color:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px}
-/* run view */
-#run{justify-content:space-between}
+button:active{filter:brightness(1.25)}button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.sub{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:4px}
+.big{background:var(--acc);font-size:28px;font-weight:700;border-radius:28px;padding:24px 16px}
+#bStart{flex:1;min-height:240px;max-height:380px;font-size:36px}
+.alt{padding:20px 16px;font-weight:600;font-size:19px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.warn{background:#3b2a05;color:var(--warn);border-radius:14px;padding:12px 14px;font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:12px 14px}.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:14px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.li .t{font-weight:600}.li .d{font-size:14px;color:var(--mut)}
+button.li{background:none;border-radius:0;text-align:left}
+.pill{font-size:14px;font-weight:600;white-space:nowrap;color:var(--mut)}
+.ok{color:var(--ok)!important}.warnc{color:var(--warn)!important}.bad{color:var(--bad)!important}
+ul{margin:0;padding-left:20px;color:var(--mut);font-size:15px}li{margin:6px 0}
+.danger{background:none;color:var(--bad)}
+/* tabs */
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101829;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+#tabs button{flex:1;background:none;border-radius:12px;padding:8px 2px;font-size:13px;color:var(--mut)}
+#tabs svg{display:block;margin:0 auto 3px;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{color:#fff;font-weight:600}#tabs button.on svg{stroke:#a5b4fc}
+/* drive screens */
 .top{display:flex;justify-content:space-between;align-items:center;color:var(--mut)}
 .timer{font-size:34px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
-.timer.fin{color:var(--warn)}
-.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
-#en{font-size:22px;color:var(--mut)}
-#es{font-size:38px;font-weight:700;line-height:1.15;letter-spacing:-.5px}
-#heard{min-height:30px;font-size:20px;color:#c7d2fe;font-style:italic}
-#score{font-size:56px;font-weight:800;min-height:64px;font-variant-numeric:tabular-nums}
-.ok{color:var(--ok)}.warnc{color:var(--warn)}.bad{color:var(--bad)}
-#status{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:600;padding:10px 18px;border-radius:99px;background:var(--card);margin:0 auto}
-#status i{width:12px;height:12px;border-radius:50%;background:var(--mut)}
-#status.listen i{background:var(--bad);animation:p 1s infinite}
-#status.speak i{background:var(--acc)}
-@keyframes p{50%{transform:scale(1.6);opacity:.5}}
-.stop{background:#7f1d1d;font-size:22px;font-weight:700;padding:24px;border-radius:22px}
-/* done */
-.res{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #243153;font-size:15px}
-.res:first-child{border-top:0}
-.res em{font-style:normal;font-weight:700}
-.msg{font-size:15px;color:var(--mut)}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#7f1d1d;color:#fff;padding:14px 16px;border-radius:14px;font-size:15px;display:none;z-index:9}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.en{font-size:22px;color:var(--mut)}.es{font-size:40px;font-weight:700;line-height:1.15;letter-spacing:-.5px}
+#heard{min-height:27px;font-size:20px;color:#c7d2fe}
+#score{font-size:56px;font-weight:800;min-height:75px;font-variant-numeric:tabular-nums}
+#status{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:600;padding:12px 22px;border-radius:99px;background:var(--card);margin:0 auto}
+#status i{width:14px;height:14px;border-radius:50%;background:var(--mut)}
+#status.listen{background:#064e3b}#status.listen i{background:var(--ok);animation:p 1s infinite}
+#status.speak i{background:#a5b4fc}#status.hold{background:#3b2a05;color:var(--warn)}
+@keyframes p{50%{transform:scale(1.5);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#status i{animation:none!important}}
+.ctl button{font-size:22px;font-weight:700;padding:26px 8px;border-radius:22px}
+.stop{background:#7f1d1d;font-size:24px;font-weight:700;padding:26px;border-radius:22px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 90px);background:#7f1d1d;color:#fff;padding:14px 16px;border-radius:14px;font-size:16px;display:none;z-index:9}
 </style>
 </head>
 <body>
 
-<!-- HOME -->
-<div id="home" class="view on">
-  <h1>Ruta <small>Spanish for the road · es-MX</small></h1>
+<!-- DRIVE -->
+<div id="home" class="view">
+  <h1>Ruta</h1>
   <div id="compat" class="warn" style="display:none"></div>
-
-  <div class="grid">
-    <div class="stat"><b id="sLevel">1</b><span>Unlocked level</span></div>
-    <div class="stat"><b id="sMin">0</b><span>Minutes practiced</span></div>
-    <div class="stat"><b id="sSes">0</b><span>Sessions</span></div>
-    <div class="stat"><b id="sMast">0</b><span>Phrases at 85%+</span></div>
-  </div>
-
-  <button class="big" id="bStart">▶ Start 15-min session<span class="sub" id="bStartSub">Hands-free · one tap</span></button>
-
+  <button class="big" id="bStart">Start driving<span class="sub">15 minutes. Listen, repeat, get scored.</span></button>
+  <button class="alt" id="bListen">Listen only<span class="sub">No microphone, no scoring. Music-quality sound.</span></button>
   <div class="card">
-    <h2>Levels</h2>
-    <div id="levels"></div>
+    <h2 id="lvName"></h2>
+    <div class="msg" id="lvText"></div>
+    <div class="bar"><i id="lvBar"></i></div>
   </div>
-
-  <div class="card">
-    <h2>Spanish voice</h2>
-    <div id="voices"></div>
-    <div class="msg" style="margin-top:8px;font-size:13px">Tap ▶ to hear a sample, tap a name to choose it. More voices: Settings → Accessibility → Spoken Content → Voices → Spanish → Mexico (download Enhanced).</div>
-  </div>
-
-  <div class="row">
-    <button id="bPlace">Placement check<span class="sub" id="placeSub">6 phrases · ~2 min</span></button>
-    <button id="bTest">Level test<span class="sub" id="testSub">10 phrases · need 85%</span></button>
-  </div>
-
-  <details class="card">
-    <summary>Before you drive</summary>
-    <ul>
-      <li>Settings → Display &amp; Brightness → Auto-Lock → <b>Never</b> (backup for the screen wake lock).</li>
-      <li>Settings → General → Keyboard → <b>Enable Dictation</b> (speech recognition needs it).</li>
-      <li>Allow the microphone when asked. Turn the volume up and the silent switch off.</li>
-      <li>Progress is stored on this device, separately for Safari tab vs. Home Screen icon. Stick with one.</li>
-    </ul>
-  </details>
-  <button class="link" id="bReset">Reset all progress</button>
 </div>
 
-<!-- RUN -->
-<div id="run" class="view">
-  <div class="top"><span id="mode">Practice</span><span class="timer" id="timer">15:00</span><span id="count">0</span></div>
-  <div class="stage">
-    <div id="en">&nbsp;</div>
-    <div id="es">&nbsp;</div>
-    <div id="heard">&nbsp;</div>
-    <div id="score">&nbsp;</div>
-    <div id="status"><i></i><span id="statusTxt">Starting…</span></div>
+<!-- PHRASES -->
+<div id="phrases" class="view">
+  <h1>Phrases</h1>
+  <div class="msg">Tap a phrase to hear it. Your last score is on the right.</div>
+  <div class="card" id="pList" style="padding:4px 16px"></div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="view">
+  <h1>Progress</h1>
+  <div class="grid">
+    <div class="stat"><b id="sMin">0</b><span>Minutes</span></div>
+    <div class="stat"><b id="sSes">0</b><span>Sessions</span></div>
+    <div class="stat"><b id="sMast">0</b><span>Phrases passed</span></div>
   </div>
-  <button class="stop" id="bStop">■ Stop</button>
+  <div class="card"><h2>Levels</h2><div id="levels"></div></div>
+  <div class="card">
+    <h2>Check yourself</h2>
+    <div class="msg" style="margin-bottom:12px">Both use the microphone.</div>
+    <div class="row">
+      <button id="bPlace">Placement<span class="sub" id="placeSub"></span></button>
+      <button id="bTest">Level 1 test<span class="sub" id="testSub"></span></button>
+    </div>
+  </div>
+  <div class="card"><h2>Recent sessions</h2><div id="log"></div></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="view">
+  <h1>Settings</h1>
+  <div class="card">
+    <h2>Before you drive</h2>
+    <ul>
+      <li>Connect to the car first, then tap Start driving.</li>
+      <li>The car may show a phone call during scored practice. That is normal, and it should stay that way until you stop.</li>
+      <li>Allow the microphone, and turn on Settings → General → Keyboard → Enable Dictation.</li>
+      <li>Keep the phone plugged in with Ruta on screen. Scoring stops if the screen locks. Listen only keeps playing.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Spanish voice in scored practice</h2>
+    <div class="msg">The recorded voice is the one that keeps Bluetooth steady. Phone voices can interrupt it.</div>
+    <div id="voices"></div>
+  </div>
+  <div class="card">
+    <div class="msg">Progress is saved on this device only. The Safari tab and the Home Screen icon keep separate progress, so stick with one.</div>
+    <button class="danger" id="bReset">Reset all progress</button>
+  </div>
+</div>
+
+<!-- SCORED RUN -->
+<div id="run" class="view full">
+  <div class="top"><span id="mode"></span><span class="timer" id="timer">15:00</span><span id="count"></span></div>
+  <div class="stage">
+    <div class="en" id="en"></div>
+    <div class="es" id="es"></div>
+    <div id="heard"></div>
+    <div id="score"></div>
+    <div id="status"><i></i><span id="statusTxt"></span></div>
+  </div>
+  <div class="row ctl" id="runCtl"><button id="bAgain">Repeat</button><button id="bSkip">Skip</button></div>
+  <button class="stop" id="bStop">Stop</button>
+</div>
+
+<!-- LISTEN ONLY -->
+<div id="player" class="view full">
+  <div class="top"><span>Listen only</span><span id="plCount"></span></div>
+  <div class="stage"><div class="en" id="plEn"></div><div class="es" id="plEs"></div></div>
+  <div class="row ctl"><button id="plPrev">Back</button><button id="plPlay">Pause</button><button id="plNext">Next</button></div>
+  <button class="stop" id="plStop">Stop</button>
 </div>
 
 <!-- DONE -->
-<div id="done" class="view">
-  <h1 id="dTitle">Session complete</h1>
-  <div class="card" style="text-align:center">
-    <div id="dBig" style="font-size:60px;font-weight:800"></div>
-    <div id="dMsg" class="msg"></div>
-  </div>
-  <div class="card" id="dList"></div>
-  <button class="big" id="bHome" style="font-size:20px;padding:20px">Done</button>
+<div id="done" class="view full">
+  <h1 id="dTitle"></h1>
+  <div class="card" style="text-align:center"><div id="dBig" style="font-size:60px;font-weight:800"></div><div id="dMsg" class="msg"></div></div>
+  <div class="msg" id="dDiag"></div>
+  <button class="big" id="bHome">Done</button>
+  <div class="card" id="dList" style="padding:4px 16px"></div>
 </div>
 
-<div id="toast"></div>
+<nav id="tabs">
+  <button data-v="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6M14.5 10.5h6M12 14.5V21"/></svg>Drive</button>
+  <button data-v="phrases"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Phrases</button>
+  <button data-v="progress"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>Progress</button>
+  <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
+</nav>
+<div id="toast" role="alert"></div>
 
 <script>
 (() => {
@@ -148,7 +176,7 @@ const PASS = 85;               // % needed
 const SESSION_SEC = 15 * 60;   // practice length
 const RETRIES = 2;             // slow retries in practice
 const TEST_N = 10;             // phrases in a level test
-const RATE_NORMAL = 1, RATE_SLOW = 0.6;
+const RATE_SLOW = 0.6;         // phone voices only; the recorded slow clips are separate files
 const KEY = 'ruta_v1';
 
 /* ---------- content: [English, Spanish (es-MX), placement-check flag] ---------- */
@@ -190,23 +218,37 @@ const LEVELS = [{
   n: 1, name: 'Everyday basics', ready: true,
   phrases: RAW.map((x, i) => ({ id: 'l1-' + String(i + 1).padStart(2, '0'), idx: i, en: x[0], es: x[1], pl: !!x[2] }))
 }, {
-  n: 2, name: 'Coming in Stage 2', ready: false, phrases: []
+  n: 2, name: 'Coming later', ready: false, phrases: []
 }];
 
 /* ---------- storage ---------- */
-const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [], voice: null });
-function load() { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return blank(); } }
+const blank = () => ({ seconds: 0, sessions: 0, unlocked: 1, placement: null, levelBest: {}, phrases: {}, log: [], voice: null, v: 2 });
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (!d.v) { d.voice = null; d.v = 2; }   // move everyone to the recorded voice once; phone voices drop car Bluetooth
+    return Object.assign(blank(), d);
+  } catch (e) { return blank(); }
+}
 let P = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 const cls = n => n >= PASS ? 'ok' : n >= 60 ? 'warnc' : 'bad';
+const file = (p, kind) => 'audio/' + p.id.slice(-2) + (kind ? '-' + kind : '') + '.mp3';
 function toast(t, ms = 7000) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', ms); }
-function view(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); window.scrollTo(0, 0); }
+const TABS = ['home', 'phrases', 'progress', 'settings'];
+function view(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $('#tabs').style.display = TABS.includes(id) ? '' : 'none';
+  document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.v === id; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
 const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 /* ---------- fuzzy scoring ---------- */
@@ -237,89 +279,141 @@ function scoreOne(exp, heard) {
 }
 const scoreOf = (exp, alts) => Math.max(0, ...alts.map(a => scoreOne(exp, a)));
 
-/* ---------- speech out ---------- */
-let voices = [];
-function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} try { renderVoices(); } catch (e) {} }
-if (hasTTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
-function pickVoice(lang) {
-  if (lang === 'es-MX' && P.voice) { const f = voices.find(v => v.voiceURI === P.voice); if (f) return f; }
-  const vl = v => (v.lang || '').replace('_', '-').toLowerCase();
-  const prefs = lang === 'es-MX' ? ['es-mx', 'es-us', 'es-419'] : ['en-us'];
-  const root = lang.slice(0, 2);
-  let pool = [];
-  for (const p of prefs) { pool = voices.filter(v => vl(v) === p); if (pool.length) break; }
-  if (!pool.length) pool = voices.filter(v => vl(v).startsWith(root) && !(root === 'es' && vl(v) === 'es-es'));
-  if (!pool.length) pool = voices.filter(v => vl(v).startsWith(root));
-  pool.sort((a, b) => (/premium|enhanced/i.test(b.name) ? 1 : 0) - (/premium|enhanced/i.test(a.name) ? 1 : 0));
-  return pool[0] || null;
+/* Which expected words came through? Uses the alternative that scored best. */
+function wordMarks(exp, alts) {
+  const best = alts.slice().sort((a, b) => scoreOne(exp, b) - scoreOne(exp, a))[0] || '';
+  const hw = norm(best).split(' ');
+  return exp.split(' ').map(w => ({ w, ok: Math.max(...hw.map(h => sim(norm(w), h))) >= 0.8 }));
 }
-function speak(text, lang, rate = 1, forceVoice) {
-  return new Promise(res => {
-    if (!hasTTS) return res();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang; u.rate = rate;
-    const v = forceVoice || pickVoice(lang); if (v) u.voice = v;
-    let done = false;
-    const fin = () => { if (done) return; done = true; clearTimeout(t); res(); };
-    u.onend = fin; u.onerror = fin;
-    const t = setTimeout(fin, Math.max(4000, text.length * 280 / rate + 2500)); // iOS sometimes never fires onend
-    speechSynthesis.speak(u);
+function showMarks(box, marks) { box.textContent = ''; marks.forEach((m, i) => box.append(i ? ' ' : '', el('span', m.ok ? 'ok' : 'bad', m.w))); }
+
+/* ---------- audio session ----------
+   iOS picks the Bluetooth mode from what the page is doing: music mode (A2DP) while playing, phone-call
+   mode (HFP) while the mic is live. Left on automatic it flips on every phrase, and the car drops out.
+   So a scored session (1) pins the mode with navigator.audioSession and (2) plays everything through one
+   AudioContext with a constant, inaudible noise floor, so the stream never stops until the session does.
+   speechSynthesis is avoided because it plays outside this stream. */
+function pin(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+let ac = null, floor = null, curSrc = null;
+const bufs = new Map();
+function openAudio() {   // must be called inside a tap
+  pin('play-and-record');
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume().catch(() => {});
+  if (!floor) {
+    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.0006;
+    floor = ac.createBufferSource(); floor.buffer = b; floor.loop = true; floor.connect(ac.destination); floor.start();
+  }
+}
+function closeAudio() {
+  cutAudio();
+  if (floor) { try { floor.stop(); } catch (e) {} floor = null; }
+  if (ac) ac.suspend().catch(() => {});
+  pin('auto');
+}
+function cutAudio() {
+  if (curSrc) { try { curSrc.stop(); } catch (e) {} }
+  if (hasTTS && P.voice) try { speechSynthesis.cancel(); } catch (e) {}
+}
+/* A phone call, Siri or a car reconnect can interrupt the stream. Wait for it instead of talking into nothing. */
+async function audioReady() {
+  if (ac.state === 'running') return;
+  S.breaks++;
+  while (S.active && ac.state !== 'running') {
+    setStatus('Audio paused. Tap to resume', 'hold');
+    ac.resume().catch(() => {});
+    await sleep(700);
+  }
+}
+function getBuf(url) {
+  if (!bufs.has(url)) {
+    const p = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)));
+    p.catch(() => bufs.delete(url));
+    bufs.set(url, p);
+  }
+  return bufs.get(url);
+}
+async function play(url) {
+  let b; try { b = await getBuf(url); } catch (e) { console.error(e); S.missing = true; return; }
+  await audioReady();
+  if (!S.active || S.cmd) return;
+  await new Promise(res => {
+    const s = curSrc = ac.createBufferSource();
+    const fin = () => { clearTimeout(t); if (curSrc === s) curSrc = null; res(); };
+    const t = setTimeout(fin, b.duration * 1000 + 1500);   // onended never fires if audio is interrupted
+    s.buffer = b; s.onended = fin; s.connect(ac.destination); s.start();
   });
 }
-
-/* ---------- audio cue ---------- */
-let ac = null;
+const cue = name => play('audio/cue-' + name + '.mp3');
 function beep() {
-  if (!ac) return;
   try {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.2, ac.currentTime + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.15);
-    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.17);
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.frequency.value = 880; g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + 0.17);
   } catch (e) {}
 }
+
+/* ---------- optional phone voices ---------- */
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} renderVoices(); }
+const vlang = v => (v.lang || '').replace('_', '-');
+const phoneVoice = () => P.voice ? voices.find(v => v.voiceURI === P.voice) : null;
+function tts(text, v, rate = 1) {
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text); u.lang = vlang(v); u.voice = v; u.rate = rate;
+    const fin = () => { clearTimeout(t); res(); };
+    const t = setTimeout(fin, Math.max(4000, text.length * 280 / rate + 2500));   // iOS sometimes never fires onend
+    u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+  });
+}
+function saySpanish(p, slow) { const v = phoneVoice(); return v ? tts(p.es, v, slow ? RATE_SLOW : 1) : play(file(p, slow ? 'slow' : 'es')); }
 
 /* ---------- speech in ---------- */
 let curRec = null;
 function listen(ms = 8000) {
   return new Promise(res => {
-    let alts = [], err = null, finished = false, rec;
-    const done = () => { if (finished) return; finished = true; clearTimeout(h1); clearTimeout(h2); curRec = null; res({ alts: alts.filter(Boolean), error: err }); };
-    try { rec = new SR(); } catch (e) { err = 'unsupported'; return done(); }
+    let alts = [], err = null, finished = false, rec, h1, h2;
+    const done = () => { if (finished) return; finished = true; clearTimeout(h0); clearTimeout(h1); clearTimeout(h2); if (curRec === rec) curRec = null; res({ alts: alts.filter(Boolean), error: err }); };
+    const h0 = setTimeout(() => { err = 'no-start'; try { rec.abort(); } catch (e) {} done(); }, 5000);
+    try { rec = new SR(); } catch (e) { err = 'unsupported'; return done(); }   // a fresh recognizer each turn: iOS ones go deaf after audio plays
     rec.lang = 'es-MX'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+    rec.onstart = () => {   // beep only once the mic is really open, so the first word is not lost
+      clearTimeout(h0); beep(); setStatus('Your turn', 'listen');
+      h1 = setTimeout(() => { try { rec.stop(); } catch (e) {} }, ms);
+      h2 = setTimeout(() => { try { rec.abort(); } catch (e) {} done(); }, ms + 2000);
+    };
     rec.onresult = e => {
-      const r = e.results[e.results.length - 1];
-      alts = Array.from(r).map(a => a.transcript);
-      $('#heard').textContent = alts[0] ? '“' + alts[0] + '”' : '';
+      const rs = Array.from(e.results), before = rs.slice(0, -1).map(r => r[0].transcript).join(' ');
+      alts = Array.from(rs[rs.length - 1]).map(a => (before + ' ' + a.transcript).trim());
+      $('#heard').textContent = alts[0] ? 'Heard: ' + alts[0] : '';
     };
     rec.onerror = e => { err = e.error; };
     rec.onend = done;
-    const h1 = setTimeout(() => { try { rec.stop(); } catch (e) {} }, ms);
-    const h2 = setTimeout(done, ms + 2000);
     curRec = rec;
     try { rec.start(); } catch (e) { err = 'start-failed'; done(); }
   });
 }
-const FATAL = { 'not-allowed': 1, 'service-not-allowed': 1, 'audio-capture': 1, 'unsupported': 1, 'start-failed': 1 };
+const BLOCKED = { 'not-allowed': 1, 'service-not-allowed': 1, 'unsupported': 1 };
 function micMsg(code) {
   if (code === 'not-allowed' || code === 'service-not-allowed')
-    return 'Speech recognition is blocked. Allow the microphone for this site, and turn on Settings → General → Keyboard → Enable Dictation. If you opened this from the Home Screen icon and it still fails, open it in a regular Safari tab instead.';
+    return 'Speech recognition is blocked. Allow the microphone for this site, and turn on Settings → General → Keyboard → Enable Dictation. If it still fails from the Home Screen icon, open Ruta in a Safari tab.';
   if (code === 'audio-capture') return 'No microphone available.';
   return 'Speech recognition could not start (' + code + ').';
 }
-/* called inside the tap: triggers the mic permission prompt once, then proceeds */
+/* called inside the tap: asks for the mic once, then proceeds */
 function warmMic() {
   return new Promise(res => {
-    let ok = false, err = null, settled = false;
+    let ok = false, err = null, settled = false, rec;
     const fin = r => { if (settled) return; settled = true; clearTimeout(t); res(r); };
-    let rec;
-    try { rec = new SR(); } catch (e) { return res({ error: 'unsupported' }); }
+    const t = setTimeout(() => { try { rec.abort(); } catch (e) {} fin({ error: 'no answer' }); }, 25000);
+    try { rec = new SR(); } catch (e) { return fin({ error: 'unsupported' }); }
     rec.lang = 'es-MX';
     rec.onstart = () => { ok = true; try { rec.abort(); } catch (e) {} };
     rec.onerror = e => { if (e.error !== 'aborted') err = e.error; };
-    rec.onend = () => fin(err ? { error: err } : ok ? { ok: true } : { error: 'start-failed' });
-    const t = setTimeout(() => fin({ ok: true }), 25000);
+    rec.onend = () => fin(ok ? { ok: true } : { error: err || 'start-failed' });
     try { rec.start(); } catch (e) { fin({ error: 'start-failed' }); }
   });
 }
@@ -331,71 +425,61 @@ async function lockScreen() {
   return false;
 }
 function unlockScreen() { try { wl && wl.release(); } catch (e) {} wl = null; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.active && !wl) lockScreen(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (S.active || L.on) && !wl) lockScreen(); });
 
 /* ---------- session state ---------- */
 const S = { active: false };
-
-function setStatus(txt, kind) {
-  $('#statusTxt').textContent = txt;
-  $('#status').className = kind || '';
-}
+function setStatus(txt, kind) { $('#statusTxt').textContent = txt; $('#status').className = kind || ''; }
 function showScore(n) { const e = $('#score'); e.textContent = n == null ? '' : n + '%'; e.className = n == null ? '' : cls(n); }
-function commitTime() {
-  const now = Date.now();
-  P.seconds += Math.max(0, (now - S.lastCommit) / 1000);
-  S.lastCommit = now; save();
-}
+function commitTime() { const now = Date.now(); P.seconds += Math.max(0, (now - S.lastCommit) / 1000); S.lastCommit = now; save(); }
 function tick() {
   if (!S.active) return;
-  const el = (Date.now() - S.t0) / 1000;
-  if (S.mode === 'practice') {
-    $('#timer').textContent = mmss(SESSION_SEC - el);
-    $('#timer').classList.toggle('fin', el >= SESSION_SEC);
-  } else $('#timer').textContent = mmss(el);
+  const t = (Date.now() - S.t0) / 1000;
+  $('#timer').textContent = mmss(S.mode === 'practice' ? SESSION_SEC - t : t);
 }
-function record(p, score, attempts) {
+function record(p, r) {
   const st = P.phrases[p.id] || (P.phrases[p.id] = { best: 0, last: 0, n: 0, ts: 0 });
-  st.last = score; st.best = Math.max(st.best, score); st.n++; st.ts = Date.now();
-  S.results.push({ p, score, attempts });
-  $('#count').textContent = S.results.length;
+  st.last = r.score; st.best = Math.max(st.best, r.score); st.n++; st.ts = Date.now();
+  S.results.push({ p, score: r.score, marks: r.marks });
+  $('#count').textContent = S.results.length + (S.total ? ' of ' + S.total : ' done');
   if (S.mode === 'practice' && !S.counted) { S.counted = true; P.sessions++; }
   commitTime();
 }
 
-/* ---------- one phrase ---------- */
+/* ---------- one phrase ----------
+   Returns null if stopped, skipped or repeated (S.cmd says which), else { score, marks, silent }. */
 async function drill(p, retries) {
+  const out = () => !S.active || S.cmd;
   $('#en').textContent = p.en; $('#es').textContent = p.es; $('#heard').textContent = ''; showScore(null);
-  setStatus('English…', 'speak'); await speak(p.en, 'en-US', RATE_NORMAL);
-  if (!S.active) return null;
-  await sleep(450);
-  setStatus('Español…', 'speak'); await speak(p.es, 'es-MX', RATE_NORMAL);
-  let best = 0, attempts = 0, heardAny = false;
+  setStatus('English', 'speak'); await play(file(p, 'en')); if (out()) return null;
+  await sleep(400); if (out()) return null;
+  setStatus('Listen', 'speak'); await saySpanish(p); if (out()) return null;
+  let best = 0, marks = null, silent = true, asked = false;
   for (let a = 0; a <= retries; a++) {
-    if (!S.active) return null;
-    await sleep(350);
-    $('#heard').textContent = ''; beep();
-    setStatus('Your turn — repeat', 'listen');
-    const r = await listen();
-    if (!S.active) return null;
-    if (r.error && FATAL[r.error]) { const e = new Error(r.error); e.fatal = true; throw e; }
-    attempts++;
-    const sc = r.alts.length ? scoreOf(p.es, r.alts) : 0;
-    if (r.alts.length) heardAny = true;
-    best = Math.max(best, sc); showScore(sc);
-    if (sc >= PASS) {
-      if (retries > 0) { setStatus('¡Muy bien!', 'speak'); await speak(['¡Muy bien!', '¡Perfecto!', '¡Excelente!', 'Así es.'][Math.floor(Math.random() * 4)], 'es-MX', RATE_NORMAL); }
-      break;
+    await sleep(300); if (out()) return null;
+    await audioReady(); if (out()) return null;
+    $('#heard').textContent = ''; $('#es').textContent = p.es;
+    setStatus('Get ready');
+    const r = await listen(); if (out()) return null;
+    if (BLOCKED[r.error]) { const e = new Error(r.error); e.fatal = true; throw e; }
+    if (r.error && r.error !== 'no-speech') { S.micErrs++; S.lastErr = r.error; }
+    if (!r.alts.length) {   // heard nothing: that is not a wrong answer, so do not score it
+      if (!asked) { asked = true; a--; setStatus('Didn\u2019t catch that', 'speak'); await cue('retry'); if (out()) return null; }
+      else if (silent) return { silent: true };
+      continue;
     }
+    silent = false;
+    const sc = scoreOf(p.es, r.alts), m = wordMarks(p.es, r.alts);
+    if (sc >= best) { best = sc; marks = m; }
+    showScore(sc); showMarks($('#es'), m);
+    if (sc >= PASS) { if (retries) { setStatus('¡Muy bien!', 'speak'); await cue('good' + (1 + Math.floor(Math.random() * 3))); } break; }
     if (a < retries) {
       setStatus('Again, slowly', 'speak');
-      await speak('Otra vez, despacio.', 'es-MX', RATE_NORMAL); if (!S.active) return null;
-      await speak(p.es, 'es-MX', RATE_SLOW);
-    } else if (retries > 0) {
-      setStatus('Moving on', 'speak'); await speak('Sigamos.', 'es-MX', RATE_NORMAL);
-    }
+      await cue('again'); if (out()) return null;
+      await saySpanish(p, true); if (out()) return null;
+    } else if (retries) { setStatus('Moving on', 'speak'); await cue('next'); }
   }
-  return { score: best, attempts, silent: !heardAny };
+  return out() ? null : { score: best, marks, silent };
 }
 
 /* ---------- picking phrases ---------- */
@@ -418,212 +502,195 @@ function pickNext(list) {
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- loops ---------- */
-async function loopPractice() {
-  const list = LEVELS[practiceLevel() - 1].phrases;
-  while (S.active) {
-    const r = await drill(pickNext(list), RETRIES);
-    if (!r) return;
-    const p = S.recent[S.recent.length - 1];
-    record(list.find(x => x.id === p), r.score, r.attempts);
-    S.silent = r.silent ? S.silent + 1 : 0;
-    if (S.silent >= 3) { S.endReason = 'silent'; return; }
-    if ((Date.now() - S.t0) / 1000 >= SESSION_SEC) { S.endReason = 'time'; return; } // natural break: after a full phrase
-    await sleep(700);
-  }
-}
-async function loopSet(phrases) {
-  S.total = phrases.length;
-  for (const p of phrases) {
+async function runPhrases(next, retries) {
+  for (let p = next(); p && S.active; p = next()) {
+    let r;
+    do { S.cmd = null; r = await drill(p, retries); } while (S.active && S.cmd === 'again');
     if (!S.active) return;
-    const r = await drill(p, 0);
-    if (!r) return;
-    record(p, r.score, r.attempts);
-    S.silent = r.silent ? S.silent + 1 : 0;
-    if (S.silent >= 3) { S.endReason = 'silent'; return; }
-    await sleep(500);
+    if (r) {
+      if (r.silent) { if (++S.silent >= 3) { S.endReason = 'silent'; return; } if (S.total) record(p, { score: 0, marks: null }); }
+      else { S.silent = 0; record(p, r); }
+    }
+    S.cmd = null;
+    if (S.mode === 'practice' && (Date.now() - S.t0) / 1000 >= SESSION_SEC) { S.endReason = 'time'; return; }
+    await sleep(600);
   }
-  S.endReason = 'complete';
+  if (S.active) S.endReason = 'complete';
 }
+function command(c) { if (!S.active) return; S.cmd = c; cutAudio(); try { curRec && curRec.abort(); } catch (e) {} }
 
 /* ---------- start / stop / finish ---------- */
 async function start(mode) {
   if (S.active || S.starting) return;
-  if (!SR || !hasTTS) { toast('This browser lacks speech features. Use Safari on iOS 14.5 or newer.'); return; }
   S.starting = true;
-  // --- everything audio-related must be primed synchronously inside the tap ---
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  stopSample();
+  // everything audio-related must begin inside the tap
+  openAudio();
   const lockP = lockScreen();
-  const mic = await warmMic();
-  const locked = await lockP;
-  S.starting = false;
-  if (mic.error) { toast(micMsg(mic.error), 12000); unlockScreen(); return; }
-
   const lvl = LEVELS[(mode === 'practice' ? practiceLevel() : 1) - 1];
-  let phrases = null;
-  if (mode === 'placement') phrases = lvl.phrases.filter(p => p.pl);
-  if (mode === 'test') phrases = shuffle(lvl.phrases).slice(0, TEST_N);
+  Object.assign(S, { cmd: null, breaks: 0, micErrs: 0, lastErr: '', missing: false, results: [], recent: [], silent: 0, counted: false, endReason: 'stopped', total: 0 });
+  $('#mode').textContent = mode === 'practice' ? 'Level ' + lvl.n : mode === 'placement' ? 'Placement' : 'Level ' + lvl.n + ' test';
+  ['#en', '#es', '#heard', '#count'].forEach(s => $(s).textContent = ''); showScore(null);
+  $('#timer').textContent = mode === 'practice' ? mmss(SESSION_SEC) : '00:00';
+  $('#runCtl').style.display = mode === 'practice' ? '' : 'none';
+  setStatus('Connecting audio'); view('run');
+  const mic = await warmMic(), locked = await lockP;
+  S.starting = false;
+  if (mic.error || S.abort) { S.abort = false; closeAudio(); unlockScreen(); view(mode === 'practice' ? 'home' : 'progress'); if (mic.error) toast(micMsg(mic.error), 12000); return; }
 
-  Object.assign(S, { active: true, mode, level: lvl.n, t0: Date.now(), lastCommit: Date.now(), results: [], recent: [], silent: 0, counted: false, endReason: 'stopped', total: 0 });
-  $('#mode').textContent = mode === 'practice' ? 'Practice · L' + lvl.n : mode === 'placement' ? 'Placement check' : 'Level ' + lvl.n + ' test';
-  $('#count').textContent = '0'; $('#timer').classList.remove('fin');
-  showScore(null); $('#en').textContent = ''; $('#es').textContent = ''; $('#heard').textContent = '';
-  view('run'); tick(); S.th = setInterval(tick, 500);
-  if (!locked) toast('Screen wake lock unavailable — set Auto-Lock to Never so the screen stays on.', 8000);
-
+  let list = lvl.phrases;
+  if (mode === 'placement') list = list.filter(p => p.pl);
+  if (mode === 'test') list = shuffle(list).slice(0, TEST_N);
+  if (mode !== 'practice') S.total = list.length;
+  Object.assign(S, { active: true, mode, level: lvl.n, t0: Date.now(), lastCommit: Date.now() });
+  tick(); S.th = setInterval(tick, 500);
+  if (!locked) toast('The screen may lock on its own. Set Auto-Lock to Never while you practice.', 8000);
   try {
-    if (mode === 'practice') {
-      setStatus('Starting…', 'speak');
-      await speak('Vamos a practicar.', 'es-MX', RATE_NORMAL);
-      await loopPractice();
-    } else {
-      setStatus('Starting…', 'speak');
-      await speak(mode === 'placement' ? 'Quick placement check. Listen, then repeat in Spanish.' : 'Level test. One try per phrase.', 'en-US', RATE_NORMAL);
-      if (S.active) await loopSet(phrases);
-    }
+    await sleep(1200);   // let the car finish its one switch to call mode before the first word
+    setStatus('Starting', 'speak');
+    await cue(mode === 'practice' ? 'go' : mode);
+    let i = 0;
+    await runPhrases(mode === 'practice' ? () => pickNext(list) : () => list[i++], mode === 'practice' ? RETRIES : 0);
   } catch (e) {
-    if (e && e.fatal) { S.endReason = 'error'; S.errMsg = micMsg(e.message); } else console.error(e);
+    S.endReason = 'error'; S.errMsg = e && e.fatal ? micMsg(e.message) : 'Something went wrong. Please start again.'; console.error(e);
   }
   await finish();
 }
-
 function stopNow() {
+  if (S.starting) { S.abort = true; return; }
   if (!S.active) return;
-  S.active = false; S.endReason = 'stopped';
-  try { speechSynthesis.cancel(); } catch (e) {}
+  S.endReason = 'stopped'; S.active = false; cutAudio();
   try { curRec && curRec.abort(); } catch (e) {}
 }
-
-let finishing = false;
 async function finish() {
-  if (finishing) return; finishing = true;
-  S.active = false; clearInterval(S.th);
-  try { speechSynthesis.cancel(); } catch (e) {}
-  commitTime();
-  const R = S.results, n = R.length;
-  const avg = n ? Math.round(R.reduce((a, r) => a + r.score, 0) / n) : 0;
-  const secs = Math.round((Date.now() - S.t0) / 1000);
-  const mins = Math.max(1, Math.round(secs / 60));
-  let title = 'Session complete', big = avg + '%', msg = '', say = '';
-  const complete = S.mode !== 'practice' && S.endReason === 'complete' && n === S.total;
-
+  clearInterval(S.th); commitTime();
+  const R = S.results, n = R.length, avg = n ? Math.round(R.reduce((a, r) => a + r.score, 0) / n) : 0;
+  const secs = Math.round((Date.now() - S.t0) / 1000), complete = S.endReason === 'complete' && n === S.total;
+  let title, big = n ? avg + '%' : '', msg, say = '';
   if (S.mode === 'practice') {
-    title = S.endReason === 'time' ? '15 minutes done' : S.endReason === 'silent' ? 'Paused — no speech heard' : S.endReason === 'error' ? 'Stopped' : 'Session stopped';
-    msg = n + ' phrases · ' + mins + ' min · average ' + avg + '%';
-    if (S.endReason === 'time') say = 'Session complete. ' + n + ' phrases, average ' + avg + ' percent. Nice work.';
-    if (S.endReason === 'silent') say = 'I did not hear you for a while, so I paused.';
+    title = { time: '15 minutes done', silent: 'Paused, no speech heard', error: 'Session stopped', stopped: 'Session stopped' }[S.endReason];
+    msg = n + (n === 1 ? ' phrase' : ' phrases') + ' in ' + Math.max(1, Math.round(secs / 60)) + ' min';
+    say = { time: 'done', silent: 'silent' }[S.endReason];
+  } else if (!complete) {
+    title = S.mode === 'placement' ? 'Placement stopped' : 'Test stopped'; msg = 'Not finished, so it does not count.'; big = '';
+    if (S.endReason === 'silent') say = 'silent';
   } else if (S.mode === 'placement') {
-    title = 'Placement check';
-    if (complete) {
-      P.placement = { score: avg, ts: Date.now() };
-      msg = avg >= PASS ? 'Strong start. You can try the Level 1 test right away.'
-        : avg >= 60 ? 'Solid base. A few practice sessions, then the Level 1 test.'
-        : 'No problem — start with practice sessions and build up.';
-      say = 'Placement check complete. You scored ' + avg + ' percent.';
-    } else { title = 'Placement check stopped'; msg = 'Not finished, so nothing was saved.'; big = ''; }
+    P.placement = { score: avg, ts: Date.now() }; title = 'Placement done'; say = 'placed';
+    msg = avg >= PASS ? 'Strong start. Try the Level 1 test.' : avg >= 60 ? 'Solid base. Do a few sessions, then the Level 1 test.' : 'Start with practice sessions and build up.';
   } else {
-    title = 'Level ' + S.level + ' test';
-    if (complete) {
-      const prev = P.levelBest[S.level] || 0; P.levelBest[S.level] = Math.max(prev, avg);
-      if (avg >= PASS) {
-        const next = S.level + 1; const newly = P.unlocked < next; P.unlocked = Math.max(P.unlocked, next);
-        title += ' — passed ✓';
-        msg = (newly ? 'Level ' + next + ' unlocked.' : 'Already unlocked.') + (LEVELS[next - 1] && LEVELS[next - 1].ready ? '' : ' (Its phrases arrive in Stage 2.)');
-        say = 'You passed with ' + avg + ' percent. Level ' + next + ' unlocked.';
-      } else {
-        title += ' — not yet';
-        msg = 'You need ' + PASS + '%. Do a few more practice sessions and try again.';
-        say = 'You scored ' + avg + ' percent. You need ' + PASS + '. Keep practicing.';
-      }
-    } else { title += ' stopped'; msg = 'Not finished, so it does not count.'; big = ''; }
+    P.levelBest[S.level] = Math.max(P.levelBest[S.level] || 0, avg);
+    if (avg >= PASS) { P.unlocked = Math.max(P.unlocked, S.level + 1); title = 'Level ' + S.level + ' passed'; msg = 'More levels are on the way.'; say = 'pass'; }
+    else { title = 'Not yet'; msg = 'You need ' + PASS + '%. Do a few more sessions and try again.'; say = 'fail'; }
   }
-  if (S.endReason === 'error') msg = S.errMsg || msg;
-
-  if (n) {
-    P.log.push({ ts: Date.now(), mode: S.mode, sec: secs, n, avg });
-    if (P.log.length > 50) P.log = P.log.slice(-50);
-  }
+  if (S.endReason === 'error') msg = S.errMsg;
+  if (n) { P.log.push({ ts: Date.now(), mode: S.mode, sec: secs, n, avg, breaks: S.breaks, micErrs: S.micErrs }); P.log = P.log.slice(-50); }
   save();
 
-  $('#dTitle').textContent = title; $('#dBig').textContent = big; $('#dBig').className = big ? cls(avg) : '';
-  $('#dMsg').textContent = msg;
-  const L = $('#dList'); L.textContent = '';
+  $('#dTitle').textContent = title; $('#dMsg').textContent = msg;
+  $('#dBig').textContent = big; $('#dBig').className = big ? cls(avg) : '';
+  $('#dDiag').textContent = [S.breaks && 'Audio was interrupted ' + S.breaks + '×.', S.micErrs && 'The microphone failed ' + S.micErrs + '× (' + S.lastErr + ').', S.missing && 'Some audio could not load. Check your connection.'].filter(Boolean).join(' ')
+    || 'Audio connection reported no interruptions.';
+  const L = $('#dList'); L.textContent = ''; L.style.display = n ? '' : 'none';
   R.slice().sort((a, b) => a.score - b.score).forEach(r => {
-    const d = document.createElement('div'); d.className = 'res';
-    const s = document.createElement('span'); s.textContent = r.p.es;
-    const e = document.createElement('em'); e.textContent = r.score + '%'; e.className = cls(r.score);
-    d.append(s, e); L.append(d);
+    const d = el('div', 'li'), t = el('div', 't');
+    if (r.marks) showMarks(t, r.marks); else t.textContent = r.p.es;
+    d.append(t, el('span', 'pill ' + cls(r.score), r.score + '%')); L.append(d);
   });
-  L.style.display = n ? '' : 'none';
   view('done');
-  if (say) await speak(say, 'en-US', RATE_NORMAL);
-  unlockScreen();
-  finishing = false;
+  if (say) { S.active = true; S.cmd = null; const g = setTimeout(() => { S.active = false; }, 8000); await cue(say); clearTimeout(g); }
+  S.active = false; closeAudio(); unlockScreen();
 }
 
-/* ---------- home ---------- */
-function renderHome() {
-  const L1 = LEVELS[0].phrases;
-  const mast = L1.filter(p => (P.phrases[p.id] || {}).last >= PASS).length;
-  $('#sLevel').textContent = Math.min(P.unlocked, LEVELS.filter(l => l.ready).length);
-  $('#sMin').textContent = Math.floor(P.seconds / 60);
-  $('#sSes').textContent = P.sessions;
-  $('#sMast').textContent = mast + '/' + L1.length;
-  $('#placeSub').textContent = P.placement ? 'Last: ' + P.placement.score + '% · retake' : '6 phrases · ~2 min';
-  const best = P.levelBest[1];
-  $('#testSub').textContent = best != null ? 'Level 1 · best ' + best + '%' : 'Level 1 · need ' + PASS + '%';
-  const box = $('#levels'); box.textContent = '';
-  LEVELS.forEach(l => {
-    const unlocked = P.unlocked >= l.n;
-    const row = document.createElement('div'); row.className = 'lvl';
-    const left = document.createElement('div');
-    const t = document.createElement('div'); t.className = 't'; t.textContent = 'Level ' + l.n + ' · ' + l.name;
-    const d = document.createElement('div'); d.className = 'd';
-    if (l.ready) {
-      const m = l.phrases.filter(p => (P.phrases[p.id] || {}).last >= PASS).length;
-      d.textContent = m + ' of ' + l.phrases.length + ' phrases at ' + PASS + '%+';
-      left.append(t, d);
-      const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = (100 * m / l.phrases.length) + '%'; bar.append(i); left.append(bar);
-    } else { d.textContent = unlocked ? 'Unlocked — content arrives in Stage 2' : 'Pass the Level ' + (l.n - 1) + ' test to unlock'; left.append(t, d); }
-    const pill = document.createElement('span'); pill.className = 'pill ' + (unlocked ? 'ok' : 'lock');
-    pill.textContent = unlocked ? (l.ready ? (P.levelBest[l.n] >= PASS ? 'Passed ✓' : 'Open') : 'Unlocked ✓') : '🔒 Locked';
-    row.append(left, pill); box.append(row);
-  });
+/* ---------- listen only ----------
+   Plain audio tracks in one media element, like a podcast: no mic, survives screen lock, steering wheel buttons work. */
+const A = new Audio(); A.preload = 'auto';
+const L = { on: false, list: [], i: 0, urls: new Map() };
+function preload(p) {   // blob URLs, so the next track starts instantly and works offline
+  if (!L.urls.has(p.id)) { L.urls.set(p.id, null); fetch(file(p)).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => L.urls.set(p.id, URL.createObjectURL(b))).catch(() => L.urls.delete(p.id)); }
 }
-const SAMPLE = 'Hola, ¿cómo estás? Vamos a practicar español juntos.';
+function track(i) {
+  L.i = (i + L.list.length) % L.list.length;
+  const p = L.list[L.i];
+  A.src = L.urls.get(p.id) || file(p);
+  A.play().catch(e => { if (e.name !== 'AbortError') toast('Playback was blocked. Tap Play.'); });
+  $('#plEn').textContent = p.en; $('#plEs').textContent = p.es; $('#plCount').textContent = (L.i + 1) + ' of ' + L.list.length;
+  if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: p.es, artist: p.en, album: 'Ruta' });
+  preload(L.list[(L.i + 1) % L.list.length]);
+}
+function startListen() {
+  if (S.active || S.starting) return;
+  stopSample(); pin('playback');
+  const last = p => (P.phrases[p.id] || { last: 50 }).last;   // weakest phrases first
+  L.list = LEVELS[practiceLevel() - 1].phrases.slice().sort((a, b) => last(a) - last(b) || a.idx - b.idx);
+  L.on = true; lockScreen(); view('player'); track(0);
+  if ('mediaSession' in navigator) for (const [k, f] of [['play', () => A.play()], ['pause', () => A.pause()], ['nexttrack', () => track(L.i + 1)], ['previoustrack', () => track(L.i - 1)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {}
+}
+function stopListen() { L.on = false; A.pause(); unlockScreen(); pin('auto'); go('home'); }
+A.onended = () => { if (!L.on) return; P.seconds += A.duration || 0; save(); track(L.i + 1); };
+A.onerror = () => { if (L.on) toast('This track could not load. Check your connection.'); };
+A.onplay = A.onpause = () => { $('#plPlay').textContent = A.paused ? 'Play' : 'Pause'; };
+
+/* ---------- phrase samples ---------- */
+const sample = new Audio();
+function stopSample() { sample.pause(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------- screens ---------- */
+const passed = l => l.phrases.filter(p => (P.phrases[p.id] || {}).last >= PASS).length;
+function item(title, sub, right, rightCls, onclick) {
+  const r = el(onclick ? 'button' : 'div', 'li'), t = el('div');
+  t.append(el('div', 't', title)); if (sub) t.append(el('div', 'd', sub));
+  r.append(t, el('span', 'pill ' + (rightCls || ''), right)); if (onclick) r.onclick = onclick;
+  return r;
+}
+function renderAll() {
+  const l = LEVELS[practiceLevel() - 1], m = passed(l);
+  $('#lvName').textContent = 'Level ' + l.n + ': ' + l.name;
+  $('#lvText').textContent = m + ' of ' + l.phrases.length + ' phrases passed';
+  $('#lvBar').style.width = 100 * m / l.phrases.length + '%';
+  $('#sMin').textContent = Math.floor(P.seconds / 60); $('#sSes').textContent = P.sessions; $('#sMast').textContent = m;
+  $('#placeSub').textContent = P.placement ? 'Last ' + P.placement.score + '%' : '6 phrases, 2 min';
+  $('#testSub').textContent = P.levelBest[1] != null ? 'Best ' + P.levelBest[1] + '%' : 'Need ' + PASS + '% to pass';
+  $('#pList').replaceChildren(...l.phrases.map(p => { const st = P.phrases[p.id]; return item(p.es, p.en, st ? st.last + '%' : 'New', st && cls(st.last), () => { stopSample(); sample.src = file(p, 'es'); sample.play().catch(() => {}); }); }));
+  $('#levels').replaceChildren(...LEVELS.map(x => x.ready ? item('Level ' + x.n + ': ' + x.name, passed(x) + ' of ' + x.phrases.length + ' phrases passed', P.levelBest[x.n] >= PASS ? 'Passed' : 'In progress', P.levelBest[x.n] >= PASS && 'ok')
+    : item('Level ' + x.n, 'Not available yet', P.unlocked >= x.n ? 'Unlocked' : 'Locked')));
+  const log = P.log.slice(-8).reverse();
+  $('#log').replaceChildren(...(log.length ? log.map(g => item(new Date(g.ts).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }),
+    { practice: 'Practice', placement: 'Placement', test: 'Level test' }[g.mode] + ', ' + g.n + ' phrases, ' + Math.max(1, Math.round(g.sec / 60)) + ' min', g.avg + '%', cls(g.avg))) : [el('div', 'msg', 'Your sessions will show up here.')]));
+}
 function renderVoices() {
-  const box = $('#voices'); if (!box) return; box.textContent = '';
-  const vl = v => (v.lang || '').replace('_', '-');
-  const list = voices.filter(v => vl(v).toLowerCase().startsWith('es'))
-    .sort((a, b) => (vl(b) === 'es-MX') - (vl(a) === 'es-MX') || a.name.localeCompare(b.name));
-  if (!list.length) { box.textContent = 'No Spanish voices found yet — open Settings → Accessibility → Spoken Content → Voices.'; box.className = 'msg'; return; }
-  const cur = pickVoice('es-MX');
-  list.forEach(v => {
-    const r = document.createElement('div'); r.className = 'vrow';
-    const n = document.createElement('button'); n.className = 'nm' + (cur && cur.voiceURI === v.voiceURI ? ' sel' : '');
-    n.textContent = (cur && cur.voiceURI === v.voiceURI ? '✓ ' : '') + v.name + ' · ' + vl(v);
-    n.onclick = () => { P.voice = v.voiceURI; save(); renderVoices(); speak(SAMPLE, 'es-MX', RATE_NORMAL, v); };
-    const b = document.createElement('button'); b.className = 'pl'; b.textContent = '▶';
-    b.onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} speak(SAMPLE, 'es-MX', RATE_NORMAL, v); };
-    r.append(n, b); box.append(r);
-  });
+  const cur = phoneVoice(), pick = (uri, preview) => () => { P.voice = uri; save(); renderVoices(); stopSample(); preview(); };
+  const rows = [item('Recorded voice', 'Mexico, recommended', cur ? '' : 'Selected', 'ok', pick(null, () => { sample.src = 'audio/01-es.mp3'; sample.play().catch(() => {}); }))];
+  voices.filter(v => /^es/i.test(vlang(v))).sort((a, b) => (vlang(b) === 'es-MX') - (vlang(a) === 'es-MX') || a.name.localeCompare(b.name))
+    .forEach(v => rows.push(item(v.name, 'Phone voice, ' + vlang(v), cur === v ? 'Selected' : '', 'ok', pick(v.voiceURI, () => tts('Hola, vamos a practicar español.', v)))));
+  $('#voices').replaceChildren(...rows);
 }
-function goHome() { view('home'); renderHome(); }
+function go(id) { stopSample(); renderAll(); view(id); }
 
 /* ---------- wiring ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 $('#bStart').onclick = () => start('practice');
 $('#bPlace').onclick = () => start('placement');
 $('#bTest').onclick = () => start('test');
 $('#bStop').onclick = stopNow;
-$('#bHome').onclick = goHome;
-$('#bReset').onclick = () => { if (confirm('Erase all progress on this device?')) { P = blank(); save(); renderHome(); } };
+$('#bAgain').onclick = () => command('again');
+$('#bSkip').onclick = () => command('skip');
+$('#run').addEventListener('click', () => { if (S.active && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+$('#bListen').onclick = startListen;
+$('#plPrev').onclick = () => track(L.i - 1);
+$('#plNext').onclick = () => track(L.i + 1);
+$('#plPlay').onclick = () => A.paused ? A.play().catch(() => {}) : A.pause();
+$('#plStop').onclick = stopListen;
+$('#bHome').onclick = () => { S.active = false; cutAudio(); go('home'); };
+$('#bReset').onclick = () => { if (confirm('Erase all progress on this device?')) { P = blank(); save(); renderAll(); renderVoices(); toast('Progress erased.', 3000); } };
 window.addEventListener('pagehide', () => { if (S.active) commitTime(); });
 
-if (!SR || !hasTTS) {
-  const c = $('#compat'); c.style.display = 'block';
-  c.textContent = 'Speech ' + (!SR ? 'recognition' : 'synthesis') + ' isn’t available in this browser. Open this page in Safari on iOS 14.5 or newer.';
+if (!SR) {
+  $('#compat').style.display = 'block';
+  $('#compat').textContent = 'This browser can’t score your speech. Open Ruta in Safari on iPhone. Listen only still works here.';
   ['#bStart', '#bPlace', '#bTest'].forEach(s => $(s).disabled = true);
 }
+if (hasTTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} } else renderVoices();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // generate a home-screen icon at runtime (no extra files needed)
 try {
   const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
@@ -632,7 +699,7 @@ try {
   x.fillStyle = '#fff'; x.font = 'bold 96px -apple-system,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('¡R!', 90, 96);
   const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL('image/png'); document.head.append(l);
 } catch (e) {}
-renderHome(); renderVoices();
+go('home');
 })();
 </script>
 </body>
